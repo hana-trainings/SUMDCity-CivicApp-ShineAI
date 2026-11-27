@@ -120,7 +120,7 @@ Source acceptance criteria that mention `streamlit run Home.py` are met by `stre
 | # | Decision | Reason |
 |---|---|---|
 | D1 | **No Supabase and no sign-in for SMUD features.** Cases are local JSON files. | Source §1, §5, §13. Simplest architecture |
-| D2 | The skeleton's settings check (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) is replaced with `OPENAI_API_KEY` / `OPENAI_MODEL` / optional `CASES_DIR` (story CORE-02). The Supabase client file stays unused until City needs it (Q2). | The app must start without Supabase keys |
+| D2 | The skeleton's settings check (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) is replaced with `OPENAI_API_KEY` / `OPENAI_MODEL` / optional `CASES_DIR` (story CORE-02). The Supabase client file and the `supabase` package were removed; if City needs a database (Q2), restore `app/services/supabase_client.py` from the first commit. | The app must start without Supabase keys; no unused code for students to trip over |
 | D3 | OpenAI is the LLM provider, model from `OPENAI_MODEL` (default `gpt-4o-mini`). | Source §3.2, §4.3 |
 | D4 | `layout="centered"` for the whole app. | Chat-first pages read best at a fixed reading width; doc 02 §6 |
 | D5 | New packages added to `requirements.txt`, pinned: `openai`, `pydantic`, `httpx`, `pdfplumber`, `beautifulsoup4`. | Source §4.1 |

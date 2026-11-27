@@ -1,11 +1,15 @@
-# Python 3.11 or newer is required (developed and tested on 3.11 / 3.12).
+# Python 3.11 or newer is required (developed and tested on 3.12).
 # Versions are pinned so every laptop, CI and Streamlit Cloud run the same code.
-# To add a dependency, put it here in your story PR; the Tech Lead reviews it.
+# To add a dependency, put it here in your story PR; the trainer reviews it.
 
 # App
 streamlit==1.67.0
-supabase==2.34.1
 python-dotenv==1.2.4
+openai==3.60.0
+pydantic==2.14.4
+httpx==0.28.1
+pdfplumber==0.11.11
+beautifulsoup4==4.15.0
 
 # Development tools (tests and lint)
 pytest==9.2.0

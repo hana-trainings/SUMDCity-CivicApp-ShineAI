@@ -1,0 +1,129 @@
+"""The ONE place that calls OpenAI (CORE-05, NFR-LLM-01).
+
+Rules every caller must follow (source spec section 7.3, NFR-LLM-02/03):
+- Check is_configured() first and keep a rule-based fallback when it is False.
+- Validate everything in `extracted_fields` in Python (enums, ZIP, territory) before using it.
+- Never let the model submit a case or invent numbers that are not in the data you gave it.
+
+Tests never reach the network: they monkeypatch `_create_completion`.
+"""
+
+import json
+from dataclasses import dataclass, field
+from typing import Any
+
+from openai import OpenAI
+
+from app.config.settings import get_settings
+from app.utils.log import get_logger
+
+logger = get_logger(__name__)
+
+TIMEOUT_SECONDS = 30
+FALLBACK_REPLY = "Sorry, I had trouble answering just now. Could you say that again?"
+
+
+class LLMError(Exception):
+    """The model could not be reached or returned something unusable."""
+
+
+@dataclass
+class LLMTurn:
+    """One structured chat turn: a friendly reply plus fields the model found."""
+
+    reply: str
+    extracted_fields: dict[str, Any] = field(default_factory=dict)
+    ready_for_report: bool = False
+
+
+def is_configured() -> bool:
+    return get_settings().llm_configured
+
+
+def _create_completion(
+    messages: list[dict[str, str]], *, json_mode: bool, temperature: float
+) -> str:
+    """Make the API call and return the text. Separate so tests can replace it."""
+    settings = get_settings()
+    if not settings.llm_configured:
+        raise LLMError("OpenAI is not configured")
+    client = OpenAI(api_key=settings.openai_api_key, timeout=TIMEOUT_SECONDS)
+    kwargs: dict[str, Any] = {}
+    if json_mode:
+        kwargs["response_format"] = {"type": "json_object"}
+    response = client.chat.completions.create(
+        model=settings.openai_model, messages=messages, temperature=temperature, **kwargs
+    )
+    return response.choices[0].message.content or ""
+
+
+def _parse_json(text: str) -> dict[str, Any]:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        # Some replies wrap the JSON in extra words; keep only the {...} part.
+        start, end = text.find("{"), text.rfind("}") + 1
+        if start < 0 or end <= start:
+            raise LLMError("Model reply was not JSON") from None
+        try:
+            data = json.loads(text[start:end])
+        except json.JSONDecodeError:
+            raise LLMError("Model reply was not JSON") from None
+    if not isinstance(data, dict):
+        raise LLMError("Model reply was not a JSON object")
+    return data
+
+
+def chat_json(
+    system_prompt: str, messages: list[dict[str, str]], *, temperature: float = 0.2
+) -> dict[str, Any]:
+    """Ask for a JSON object. Raises LLMError on any failure (caller falls back to rules)."""
+    api_messages = [{"role": "system", "content": system_prompt}, *messages]
+    try:
+        return _parse_json(
+            _create_completion(api_messages, json_mode=True, temperature=temperature)
+        )
+    except LLMError:
+        raise
+    except Exception as error:  # network, auth, rate limit...
+        # Log the error TYPE only: messages may hold names, phones or addresses (NFR-PRIV-04).
+        logger.warning("OpenAI call failed: %s", type(error).__name__)
+        raise LLMError("OpenAI call failed") from error
+
+
+def chat_turn(
+    system_prompt: str, history: list[dict[str, str]], collected: dict[str, Any]
+) -> LLMTurn:
+    """Structured turn: {"reply", "extracted_fields", "ready_for_report"} (source 7.3)."""
+    instructions = (
+        f"{system_prompt}\n\n"
+        f"Fields collected so far (JSON): {json.dumps(collected, default=str)}\n"
+        "Respond with JSON only: "
+        '{"reply": "short friendly message", "extracted_fields": {...}, '
+        '"ready_for_report": false}. '
+        "Only include NEW or CHANGED values in extracted_fields; leave out unknown ones."
+    )
+    data = chat_json(instructions, history)
+    extracted = data.get("extracted_fields") or {}
+    return LLMTurn(
+        reply=str(data.get("reply") or FALLBACK_REPLY),
+        extracted_fields={k: v for k, v in extracted.items() if v not in (None, "")}
+        if isinstance(extracted, dict)
+        else {},
+        ready_for_report=bool(data.get("ready_for_report")),
+    )
+
+
+def complete_text(system_prompt: str, user_prompt: str, *, temperature: float = 0.3) -> str:
+    """Plain-text answer (e.g. explaining search results). Raises LLMError on failure."""
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    try:
+        return _create_completion(messages, json_mode=False, temperature=temperature).strip()
+    except LLMError:
+        raise
+    except Exception as error:
+        logger.warning("OpenAI call failed: %s", type(error).__name__)
+        raise LLMError("OpenAI call failed") from error

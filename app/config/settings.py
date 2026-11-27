@@ -1,33 +1,35 @@
-"""App settings: where the Supabase URL and publishable key come from.
+"""App settings: the OpenAI key and model, and where demo cases are saved.
 
 Order of lookup (first match wins):
 1. `.streamlit/secrets.toml` locally, or the Secrets box on Streamlit Cloud
 2. `.env` file in the repo root (loaded with python-dotenv) or real environment variables
 
-The values are NEVER printed or logged. If something is missing, the app stops
-with a message that names the missing setting, not its value.
+Values are NEVER printed or logged. A missing OpenAI key does not stop the app:
+rule-based features keep working and chat pages show a "Setup needed" card (CORE-02).
 """
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
 
-REQUIRED_SETTINGS = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
-
-# The secret key bypasses every security rule (RLS). It must never be used by the app.
-FORBIDDEN_KEY_PREFIX = "sb_secret_"
-
-
-class SettingsError(Exception):
-    """Raised when settings are missing or unsafe. The message never contains a value."""
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_MODEL = "gpt-4o-mini"
+DEFAULT_CASES_DIR = REPO_ROOT / "data" / "submitted_cases"
 
 
 @dataclass(frozen=True)
 class Settings:
-    supabase_url: str
-    supabase_publishable_key: str
+    openai_api_key: str
+    openai_model: str
+    cases_dir: Path
+
+    @property
+    def llm_configured(self) -> bool:
+        """True when an OpenAI key is set. We never check or show the key itself."""
+        return bool(self.openai_api_key)
 
 
 def _read_value(name: str) -> str:
@@ -41,36 +43,16 @@ def _read_value(name: str) -> str:
 
 
 def load_settings() -> Settings:
-    """Read and check the settings. Raises SettingsError if anything is wrong."""
-    load_dotenv(override=False)  # never overwrite real environment variables
-
-    values = {name: _read_value(name) for name in REQUIRED_SETTINGS}
-    missing = [name for name, value in values.items() if not value]
-    if missing:
-        raise SettingsError(
-            "Missing setting(s): " + ", ".join(missing) + ". "
-            "Copy .env.example to .env (or .streamlit/secrets.toml.example to "
-            ".streamlit/secrets.toml) and fill them in."
-        )
-
-    if values["SUPABASE_PUBLISHABLE_KEY"].startswith(FORBIDDEN_KEY_PREFIX):
-        raise SettingsError(
-            "SUPABASE_PUBLISHABLE_KEY holds a SECRET key (sb_secret_...). "
-            "The app must only use the publishable key (sb_publishable_...). "
-            "Replace it, and never commit or share the secret key."
-        )
-
+    """Read the settings. Never raises for a missing key; callers check llm_configured."""
+    load_dotenv(REPO_ROOT / ".env", override=False)  # never overwrite real environment variables
+    cases_dir = _read_value("CASES_DIR")
     return Settings(
-        supabase_url=values["SUPABASE_URL"],
-        supabase_publishable_key=values["SUPABASE_PUBLISHABLE_KEY"],
+        openai_api_key=_read_value("OPENAI_API_KEY"),
+        openai_model=_read_value("OPENAI_MODEL") or DEFAULT_MODEL,
+        cases_dir=Path(cases_dir) if cases_dir else DEFAULT_CASES_DIR,
     )
 
 
 def get_settings() -> Settings:
-    """Return settings for the running app, or stop the page with a clear message."""
-    try:
-        return load_settings()
-    except SettingsError as error:
-        st.error(str(error), title="The app is not configured yet", icon=":material/settings:")
-        st.stop()
-        raise  # st.stop() ends the script; this line only keeps type checkers happy
+    """Settings for the running app. Kept as a function so tests can swap env values."""
+    return load_settings()

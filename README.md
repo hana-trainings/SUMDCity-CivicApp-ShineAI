@@ -1,23 +1,37 @@
-# SMUD + City Civic App
+# Civic App: SMUD energy tools + City services
 
-A **Streamlit** + **Supabase** app that brings City of Sacramento services and SMUD
-(Sacramento Municipal Utility District) energy tools together. It is the final project
-for the AI cohort: the trainer builds the base app, and students add features from
-their own stories.
+A **Streamlit** app that brings SMUD (Sacramento Municipal Utility District) energy tools and,
+later, City of Rancho Cordova services together in one friendly, chat-first assistant.
+It is the final project for the AI cohort: the trainer builds the base app, and students add
+features from their own stories.
+
+> **Educational demo.** Not official SMUD or City software. Estimates and preliminary
+> eligibility only. Issue reports are saved on your computer and are **not** sent to SMUD.
+
+## What it does
+
+| Page | What you can do |
+|---|---|
+| Home | Pick a tool; safety reminder for downed power lines |
+| Bill comparison | Describe your bill (or upload the PDF) and compare it with your ZIP, similar homes and the SMUD average |
+| Report an issue | Report a dark streetlight or power theft by chat; emergencies show safety steps and phone numbers instead |
+| Incentive finder | Find SMUD rebates for EV chargers, heat pumps, appliances and more, plus live smud.org results |
+| Incentive live search | Ask in plain words; get smud.org results explained simply |
+| Equipment advisor | See what you could save by running appliances outside the 5–8 PM weekday peak |
+| City services | Coming soon (Rancho Cordova) |
 
 ## Local setup (Windows, PowerShell)
 
-You need Python 3.11 or newer, Git, and the Supabase **publishable** key (`sb_publishable_...`)
-for the class project (your trainer shares it privately). Never use or share the
-secret key (`sb_secret_...`).
+You need Python 3.11 or newer, Git, and an **OpenAI API key** for the chat assistant
+(your trainer explains how to get one). Rule-based tools still work without the key.
 
 ```powershell
 # 1. Get the code
 git clone <your-team-repo-url>
 cd SUMDCity-CivicApp-ShineAI
 
-# 2. Create a virtual environment
-py -3.11 -m venv .venv
+# 2. Create a virtual environment (3.11 or 3.12)
+py -3.12 -m venv .venv
 
 # 3. Turn it on (your prompt then starts with "(.venv)")
 .\.venv\Scripts\Activate.ps1
@@ -27,7 +41,7 @@ py -3.11 -m venv .venv
 # 4. Install the pinned packages
 python -m pip install -r requirements.txt
 
-# 5. Create your settings file and fill in SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY
+# 5. Create your settings file and set OPENAI_API_KEY (OPENAI_MODEL defaults to gpt-4o-mini)
 Copy-Item .env.example .env
 notepad .env
 
@@ -40,33 +54,45 @@ python -m pytest tests/unit -q
 ```
 
 Instead of `.env` you can use `.streamlit/secrets.toml` (copy `.streamlit/secrets.toml.example`).
-Both files are git-ignored. If a setting is missing, the app stops and tells you which one.
+Both files are git-ignored. Never commit or share your key.
+
+| Setting | Required | Meaning |
+|---|---|---|
+| `OPENAI_API_KEY` | For chat assistant | Your OpenAI key. Missing key = "Setup needed" card; rule-based tools still work |
+| `OPENAI_MODEL` | No | Default `gpt-4o-mini` |
+| `CASES_DIR` | No | Where demo case files are saved. Default `data/submitted_cases/`. On Streamlit Cloud files are temporary |
+
+Good to know: errors in the browser are generic on purpose. See the full error in the terminal,
+or run `streamlit run app/streamlit_app.py --client.showErrorDetails=full` while developing.
 
 ## How the code is organized
 
 ```
 app/
-├── streamlit_app.py   # entry point: settings check and navigation
-├── views/             # one file per screen
-├── components/        # shared UI pieces
-├── services/          # the only code that talks to Supabase
-├── models/domain.py   # data shapes shared by services and pages
-├── config/            # settings loading and page routes
-└── utils/             # logging and small helpers
-assets/                # images and styles
-supabase/              # SQL migrations, seed data, database tests
-tests/unit/            # fast tests, no internet needed
-tests/integration/     # tests against a real test Supabase project
-docs/                  # requirements, plan, architecture, design, deployment, training
-scripts/               # trainer helper scripts
+├── streamlit_app.py   # entry point: navigation, app header, footer
+├── views/             # one file per page (smud_*.py, city_*.py)
+├── components/        # shared UI: layout, chat panel, styles, per-module result blocks
+├── services/          # all logic, plain Python (no Streamlit): territory, llm, seed_data
+│   └── smud/          # SMUD module logic
+├── models/            # Pydantic data shapes
+├── config/            # settings and page routes
+└── utils/             # logging
+data/
+├── smud/              # SMUD lookup data (rates, ZIPs, phones, rebates, keywords), see data/README.md
+├── city/              # Rancho Cordova data (later)
+└── submitted_cases/   # demo case files (git-ignored)
+tests/unit/            # fast offline tests (OpenAI and smud.org are mocked)
+docs/requirements/     # requirements: start with 00-consolidated-requirements.md
 ```
 
-Layers: **page -> service -> Supabase table + security rule (RLS)**. Pages never import `supabase`.
+Layers: **page -> service -> data / OpenAI / smud.org**. Pages never read files or call APIs.
+Look and feel: `docs/requirements/02-ui-ux-requirements.md`.
 
 ## Building a story
 
-1. Read your story in `docs/planning/` and `docs/requirements/`.
-2. Add or fill in the page in `app/views` and the service functions in `app/services`.
+1. Read your story in `docs/requirements/` (and `docs/planning/` for who builds what).
+2. Add or fill in the page in `app/views` and the logic in `app/services`. Reuse `chat_panel`
+   and the layout components; never write CSS in a page.
 3. Add unit tests in `tests/unit`.
 4. `ruff check .` and `python -m pytest tests/unit -q` must pass before you open a PR.
 

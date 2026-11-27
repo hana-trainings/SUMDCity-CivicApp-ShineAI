@@ -1,19 +1,53 @@
-# Starter theme. Change the colors once the design is decided (docs/design/).
+# Theme from docs/requirements/02-ui-ux-requirements.md section 10 (doc 02 tokens win).
+# Change colors there first, then here. Contrast of every pair is listed in doc 02 section 3.2.
 
 [theme]
 base = "light"
-primaryColor = "#0F766E"            # teal: buttons, links, active items
-backgroundColor = "#F8FAFC"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-baseRadius = "0.5rem"
+primaryColor = "#0369A1"            # primary: buttons, links, active chip
+linkColor = "#0369A1"
+backgroundColor = "#F8FAFC"         # bg
+secondaryBackgroundColor = "#FFFFFF" # surface
+textColor = "#0F172A"               # ink
+borderColor = "#8392A6"             # border-control: 3.2:1 so inputs are visible (WCAG 1.4.11)
+font = "'Atkinson Hyperlegible':https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+baseFontSize = 16
+headingFontSizes = ["32px", "24px", "20px", "16px", "14px", "14px"]
+headingFontWeights = [700, 700, 700, 700, 700, 700]
+baseRadius = "8px"
+metricValueFontWeight = 700
+linkUnderline = false
+
+# Named colors used by st.badge / :color[...] markdown
+redColor = "#B91C1C"                # danger
+orangeColor = "#B45309"             # warning
+yellowColor = "#B45309"
+greenColor = "#047857"              # success
+blueColor = "#0369A1"               # primary
+violetColor = "#4338CA"             # accent-city
+grayColor = "#475569"               # text-muted
+
+chartCategoricalColors = ["#0369A1", "#0F766E", "#475569", "#B45309", "#4338CA", "#B91C1C"]
+dataframeHeaderBackgroundColor = "#F1F5F9"
+dataframeHeaderTextColor = "#0F172A"
+dataframeBorderColor = "#E2E8F0"
+
+# Navy sidebar: a FULL color set so menu text keeps contrast on the dark background.
+[theme.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+linkColor = "#7DD3FC"
+primaryColor = "#7DD3FC"
+borderColor = "#334155"
+codeBackgroundColor = "#1E293B"
+codeTextColor = "#E2E8F0"
 
 [client]
 # Never show stack traces to users; details stay in the terminal log.
-# While developing you can see them in the browser with:
-#   streamlit run app/streamlit_app.py --client.showErrorDetails=full
+#   streamlit run app/streamlit_app.py --client.showErrorDetails=full   (while developing)
 showErrorDetails = "none"
 toolbarMode = "minimal"
 
 [server]
+# PDF bills only (NFR-SEC-04).
 maxUploadSize = 5

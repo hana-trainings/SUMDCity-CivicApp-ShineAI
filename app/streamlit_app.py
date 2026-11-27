@@ -1,12 +1,12 @@
-"""SMUD + City Civic App - entry point. Run with:  streamlit run app/streamlit_app.py
+"""Civic App (SMUD + City) - entry point. Run with:  streamlit run app/streamlit_app.py
 
 What this file does on every run:
-1. Checks the settings (stops with a clear message if keys are missing).
-2. Registers the pages, grouped by section.
-3. Runs the chosen page.
+1. Sets up the page and the shared styles.
+2. Registers every page, grouped into Home / SMUD / Rancho Cordova.
+3. Draws the app header, runs the chosen page, then draws the disclaimer footer.
 
 To add a page: create a file in app/views, add its path to app/config/routes.py,
-then add one page(...) line below.
+then add one entry to PAGES below. Pages draw their own page_header.
 """
 
 import sys
@@ -20,30 +20,39 @@ if str(REPO_ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402  (must come after the sys.path line above)
 
+from app.components.layout import APP_NAME, app_header, disclaimer_footer  # noqa: E402
+from app.components.style import inject_styles  # noqa: E402
 from app.config import routes  # noqa: E402
-from app.config.settings import get_settings  # noqa: E402
 
-APP_NAME = "Civic App"
+# Centered layout reads best for chat (decision D4).
+st.set_page_config(page_title=APP_NAME, page_icon=":material/location_city:", layout="centered")
+inject_styles()
 
-st.set_page_config(page_title=APP_NAME, page_icon=":material/location_city:", layout="wide")
+# (navigation group, section for the header, path, title, icon)
+PAGES = [
+    ("Home", "home", routes.HOME, "Home", ":material/home:"),
+    ("SMUD", "smud", routes.SMUD_BILL, "Bill comparison", ":material/receipt_long:"),
+    ("SMUD", "smud", routes.SMUD_ISSUE, "Report an issue", ":material/report:"),
+    ("SMUD", "smud", routes.SMUD_INCENTIVES, "Incentive finder", ":material/savings:"),
+    (
+        "SMUD",
+        "smud",
+        routes.SMUD_INCENTIVES_LIVE,
+        "Incentive live search",
+        ":material/travel_explore:",
+    ),
+    ("SMUD", "smud", routes.SMUD_EQUIPMENT, "Equipment advisor", ":material/schedule:"),
+    ("Rancho Cordova", "city", routes.CITY_HOME, "City services", ":material/apartment:"),
+]
 
-get_settings()  # fail fast if SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY are missing
+navigation: dict[str, list] = {}
+section_by_path: dict[str, str] = {}
+for group, section, path, title, icon in PAGES:
+    page = st.Page(path, title=title, icon=icon, default=(path == routes.HOME))
+    navigation.setdefault(group, []).append(page)
+    section_by_path[page.url_path] = section
 
-
-def page(path: str, title: str, icon: str, show: bool = True, **extra):
-    """Small helper so each page is one readable line below."""
-    return st.Page(
-        path, title=title, icon=icon, visibility="visible" if show else "hidden", **extra
-    )
-
-
-pages = {
-    "Home": [
-        page(routes.HOME, "Home", ":material/home:", default=True),
-    ],
-    # "City": [ ... ],   city use-case pages go here
-    # "SMUD": [ ... ],   SMUD use-case pages go here
-}
-
-current_page = st.navigation(pages, position="sidebar")
+current_page = st.navigation(navigation, position="sidebar")
+app_header(section_by_path.get(current_page.url_path, "home"))  # type: ignore[arg-type]
 current_page.run()
+disclaimer_footer()

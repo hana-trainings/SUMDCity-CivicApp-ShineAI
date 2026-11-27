@@ -9,3 +9,13 @@ without app/streamlit_app.py. Then "from app..." imports fail. Keep the name "vi
 """
 
 HOME = "views/home.py"
+
+# SMUD section
+SMUD_BILL = "views/smud_bill_comparison.py"
+SMUD_ISSUE = "views/smud_report_issue.py"
+SMUD_INCENTIVES = "views/smud_incentive_finder.py"
+SMUD_INCENTIVES_LIVE = "views/smud_incentive_live.py"
+SMUD_EQUIPMENT = "views/smud_equipment_advisor.py"
+
+# Rancho Cordova section (doc 04; one placeholder page for now)
+CITY_HOME = "views/city_home.py"

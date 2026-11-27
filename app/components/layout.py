@@ -1,0 +1,90 @@
+"""Shared layout pieces used on every page (doc 02 section 5).
+
+Pages call these; they never write CSS or raw HTML themselves.
+"""
+
+from html import escape
+from typing import Literal
+
+import streamlit as st
+
+from app.services.seed_data import data_vintage as _data_vintage
+
+Section = Literal["home", "smud", "city"]
+
+APP_NAME = "Civic App"
+SECTION_LABELS = {
+    "home": "SMUD energy tools and City services",
+    "smud": "SMUD",
+    "city": "Rancho Cordova",
+}
+
+DISCLAIMER_LINES = (
+    "Educational prototype for SMUD demonstration and cohort learning. "
+    "Not official SMUD or City software.",
+    "Estimates and preliminary eligibility only.",
+    "Reports are saved on this computer for the demo and are **not** sent to SMUD.",
+)
+
+
+def app_header(section: Section) -> None:
+    """Navy band at the top of every page: app name + section."""
+    with st.container(key="site_header"):
+        st.html(
+            f'<p class="ca-brand">{APP_NAME}</p>'
+            f'<p class="ca-section">{escape(SECTION_LABELS[section])}</p>'
+        )
+
+
+def page_header(title: str, subtitle: str, icon: str, section: Section) -> None:
+    """Icon tile + title + one-line subtitle, with the section's accent stripe."""
+    with st.container(key=f"page_header_{section}"):
+        st.title(title, icon=icon, anchor=False)
+        st.caption(subtitle)
+
+
+def disclaimer_footer() -> None:
+    """The three demo disclaimers (doc 02 section 9.3). Drawn after every page."""
+    st.space("medium")
+    with st.container(key="disclaimer"):
+        for line in DISCLAIMER_LINES:
+            st.markdown(f":material/info: {line}")
+
+
+def estimate_note(text: str, label: str = "Estimate") -> None:
+    """Small amber 'Estimate' / 'Preliminary' chip with a caption."""
+    st.html(f'<span class="ca-chip ca-chip-estimate">{escape(label)}</span>')
+    st.caption(text)
+
+
+def safety_strip(link_page: str | None = None) -> None:
+    """Red strip: what to do about a downed power line (doc 02 section 5)."""
+    with st.container(key="safety_strip"):
+        st.markdown(
+            ":material/warning: **Power line down or sparking?** Stay at least 35 feet away "
+            "and call **911**, then SMUD at 1-888-742-7683."
+        )
+        if link_page:
+            st.page_link(link_page, label="Report an issue safely", icon=":material/arrow_forward:")
+
+
+def setup_needed(missing: str = "OPENAI_API_KEY") -> None:
+    """Shown when the OpenAI key is missing. Names the setting, never a value (CORE-02)."""
+    with st.container(border=True):
+        st.markdown(f":material/settings: **Setup needed:** the chat assistant needs `{missing}`.")
+        st.caption(
+            "Copy `.env.example` to `.env`, add your key, then restart the app. "
+            "Tools that don't need the assistant still work."
+        )
+
+
+def coming_soon(title: str, text: str, link: str | None = None, key: str = "coming_soon") -> None:
+    with st.container(border=True, key=key):
+        st.markdown(f":material/schedule: **{title}**")
+        st.write(text)
+        if link:
+            st.link_button("Official page", link, icon=":material/open_in_new:")
+
+
+def data_vintage() -> None:
+    st.caption(f"Data last updated: {_data_vintage()}")

@@ -25,7 +25,22 @@
       "live wire",
       "damaged pole",
       "broken support arm"
-    ]
+    ],
+    "imminent_danger_patterns": [
+      "\\belectrocut",
+      "\\bon fire\\b",
+      "\\bcaught fire\\b",
+      "\\bcatching fire\\b",
+      "\\bsmoke\\b",
+      "\\barcing\\b",
+      "\\bshocked\\b",
+      "\\bsomeone (?:is |got )?hurt\\b",
+      "\\binjured\\b",
+      "\\b(?:immediate|imminent) danger\\b",
+      "\\bin danger\\b",
+      "\\blife[- ]threatening\\b"
+    ],
+    "_imminent_note": "Regular expressions (case-insensitive) for imminent danger in any report, e.g. power theft (source 6.3.4). A match shows safety advice instead of a form; false alarms are acceptable."
   },
   "report_types": {
     "streetlight": {

@@ -38,7 +38,8 @@ Most values were scraped from smud.org on 2026-07-05. ZIP averages are illustrat
 | `tou_schedules.json` | Rates set to SMUD's 2026 standard Time-of-Day (5–8 p.m.) **summer** prices: peak $0.3765, mid-peak $0.2139, off-peak $0.1550; non-summer prices added under `seasons` | The copy had peak = off-peak = $0.155, so every savings estimate was $0. Source: [SMUD rate details](https://www.smud.org/Rate-Information/Residential-rates/Time-of-Day-5-8pm-Rate/Rate-details) |
 | `rates.json` | `summer_peak_rate` fixed the same way; mid-peak and non-summer values added | Same bug |
 | `benchmarks.json` | Added `housing_defaults` and `housing_type_benchmark_group` | The defaults were hard-coded in old Python; `townhouse` (in the spec) had no data, so it uses the single-family values |
-| `issue_keywords.json` | New file | Safety keywords were hard-coded in old Python; the trainer should be able to review them without reading code |
+| `issue_keywords.json` | New file; later added `emergency.imminent_danger_patterns` (regex, e.g. "on fire", "someone is hurt") | Safety keywords were hard-coded in old Python; the trainer should be able to review every safety trigger without reading code |
+| `issue_forms.json` | Added `forms.power_theft.official_url` (`https://www.smud.org/Customer-Support/Power-Theft-Form`) | Power theft receipts had no official link; URL came from the old repo's code and returned HTTP 200 on 2026-11-27 |
 
 ## Rules the code must follow
 

@@ -42,6 +42,11 @@
         "observed_date",
         "observed_time"
       ]
+    },
+    "power_theft": {
+      "title": "Report power theft",
+      "official_url": "https://www.smud.org/Customer-Support/Power-Theft-Form",
+      "_note": "Added 2026-11-27 from the old repo's code; URL checked (HTTP 200) on 2026-11-27."
     }
   }
 }

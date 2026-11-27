@@ -1,6 +1,9 @@
-"""Report an issue (SMUD-301 to 306). Placeholder until the story is built."""
+"""Report an issue (SMUD-301 to 306): a friendly chat, never a long form (source 6.3.0)."""
 
-from app.components.layout import coming_soon, page_header
+from app.components.chat import chat_panel
+from app.components.layout import page_header, safety_strip
+from app.components.smud_issue import render_block
+from app.services.smud import issue_chat
 
 page_header(
     "Report an issue",
@@ -8,4 +11,12 @@ page_header(
     ":material/report:",
     "smud",
 )
-coming_soon("Being built", "This tool is part of SMUD-301 to 306 and is coming next.")
+safety_strip()
+chat_panel(
+    "smud_issue",
+    issue_chat.start,
+    issue_chat.respond,
+    placeholder="Describe the problem and where it is",
+    render_block=render_block,
+    uses_llm=False,  # fully rule-based, so it works without an OpenAI key
+)

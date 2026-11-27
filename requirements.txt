@@ -1,4 +1,4 @@
-# Python 3.11 or newer is required (developed and tested on 3.12).
+# Python 3.12 is required (local, CI and Streamlit Cloud all use 3.12).
 # Versions are pinned so every laptop, CI and Streamlit Cloud run the same code.
 # To add a dependency, put it here in your story PR; the trainer reviews it.
 

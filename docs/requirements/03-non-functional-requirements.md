@@ -113,6 +113,6 @@ Priority: **Must** = required for done · **Should** = expected unless agreed ot
 
 | ID | Requirement | Priority |
 |---|---|---|
-| NFR-DEP-01 | Runs locally with `streamlit run app/streamlit_app.py` after `pip install -r requirements.txt` (Python 3.11). | Must |
+| NFR-DEP-01 | Runs locally with `streamlit run app/streamlit_app.py` after `pip install -r requirements.txt` (Python 3.12, same as CI). | Must |
 | NFR-DEP-02 | Deploys to Streamlit Community Cloud with secrets in the app's Secrets box. Case files there are temporary (they vanish on restart); set `CASES_DIR` if needed and say so in the README. | Should |
 | NFR-DEP-03 | CI (GitHub Actions) runs lint and unit tests on every pull request. | Must |

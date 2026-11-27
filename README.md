@@ -22,7 +22,7 @@ features from their own stories.
 
 ## Local setup (Windows, PowerShell)
 
-You need Python 3.11 or newer, Git, and an **OpenAI API key** for the chat assistant
+You need Python 3.12, Git, and an **OpenAI API key** for the chat assistant
 (your trainer explains how to get one). Rule-based tools still work without the key.
 
 ```powershell
@@ -30,7 +30,7 @@ You need Python 3.11 or newer, Git, and an **OpenAI API key** for the chat assis
 git clone <your-team-repo-url>
 cd SUMDCity-CivicApp-ShineAI
 
-# 2. Create a virtual environment (3.11 or 3.12)
+# 2. Create a virtual environment (Python 3.12)
 py -3.12 -m venv .venv
 
 # 3. Turn it on (your prompt then starts with "(.venv)")

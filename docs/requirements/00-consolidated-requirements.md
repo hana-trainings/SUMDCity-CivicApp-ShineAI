@@ -2,7 +2,7 @@
 
 **Project:** SMUD + City Civic App (repo `SUMDCity-CivicApp-ShineAI`)
 **Purpose:** Educational demo that brings SMUD energy tools and City services together in one Streamlit app. It is the final project for the AI cohort: the trainer builds the base app, then students add features from extra stories.
-**Stack:** Streamlit + Python 3.11 · OpenAI (chat turns) · JSON seed files (no database for SMUD features)
+**Stack:** Streamlit + Python 3.12 · OpenAI (chat turns) · JSON seed files (no database for SMUD features)
 **Guiding rule:** Keep the architecture simple. Students have 12 to 14 weeks of AI and programming experience.
 
 > **Source of truth for SMUD features:** [source/smud-streamlit-rebuild-requirements.md](source/smud-streamlit-rebuild-requirements.md) (v1.1, 2026-11-27).

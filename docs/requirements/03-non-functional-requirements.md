@@ -64,7 +64,7 @@ Priority: **Must** = required for done · **Should** = expected unless agreed ot
 |---|---|---|
 | NFR-EXT-01 | smud.org search uses `httpx` with a 10 s timeout and User-Agent `SMUD-Assistant-Educational-Demo/2.0`. | Must |
 | NFR-EXT-02 | If smud.org is down or returns nothing, the page shows a friendly fallback and the catalog results still work. | Must |
-| NFR-EXT-03 | Live search results are cached for 1 hour per query (`st.cache_data(ttl=3600)`) to stay polite to smud.org. | Should |
+| NFR-EXT-03 | Live search results are cached for 1 hour per query (a small in-memory cache in `smud_search.py`, so the service stays plain Python) to stay polite to smud.org. Failed searches are not cached. | Should |
 
 ## 7. Performance (NFR-PERF)
 

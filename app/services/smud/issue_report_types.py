@@ -69,6 +69,7 @@ CONFIRM_PHRASES = frozenset(
     {
         "yes", "y", "yeah", "yep", "confirm", "submit", "submit report", "go ahead", "ok",
         "okay", "sure", "do it", "looks good", "correct", "that's right", "send it",
+        "that's correct", "yes submit", "yes, submit", "yes please",
     }
 )
 PHONE_PATTERN = re.compile(
@@ -87,9 +88,38 @@ def is_skip(text: str) -> bool:
     return norm in SKIP_PHRASES or any(phrase in norm for phrase in SKIP_CONTAINS)
 
 
+# Words that mean "not yet, something needs changing", even after a "yes".
+CHANGE_WORDS = frozenset(
+    {"change", "fix", "wrong", "edit", "update", "correct", "but", "instead", "no", "not"}
+)
+
+
+def has_change_words(text: str) -> bool:
+    """True for "yes but the phone is wrong", "change the address", "not right", ..."""
+    words = set(re.findall(r"[a-z']+", normalize(text)))
+    return bool(words & CHANGE_WORDS)
+
+
 def is_confirm(text: str) -> bool:
+    """Only a clean "yes" / "submit". Anything that also asks for a change is not a yes."""
     norm = normalize(text)
-    return norm in CONFIRM_PHRASES or norm.startswith(("yes ", "yes,", "yeah ", "submit "))
+    if norm in CONFIRM_PHRASES:
+        return True
+    if has_change_words(text):
+        return False
+    return norm.startswith(("yes ", "yes,", "yeah ", "submit "))
+
+
+def smart_title(text: str) -> str:
+    """Capitalize words typed in lower case, leave everything else alone.
+
+    "hedgerow dr" -> "Hedgerow Dr", but "21st" stays "21st" and "McClellan" is untouched
+    (str.title() would give "21St" and "Mcclellan").
+    """
+    return " ".join(
+        word[0].upper() + word[1:] if word.islower() and word[0].isalpha() else word
+        for word in text.split()
+    )
 
 
 def parse_phone(text: str) -> str | None:

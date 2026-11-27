@@ -66,9 +66,13 @@ class StreetlightReport(BaseModel):
         suffix = "" if self.street_suffix == "None" else self.street_suffix
         return " ".join(part for part in (self.house_number, self.street_name, suffix) if part)
 
-    def territory_text(self) -> str:
-        """Text the territory check reads: street plus "City - ZIP"."""
-        return f"{self.street_line()}, {self.city_zip}"
+    def territory_parts(self) -> tuple[str, str]:
+        """(text with the ZIP, city name) for territory.check_location.
+
+        Only the city is checked against excluded city names, so a street such as
+        "Roseville Rd" in North Highlands is not refused.
+        """
+        return self.city_zip, self.city_zip.split(" - ")[0]
 
 
 class PowerTheftReport(BaseModel):
@@ -86,8 +90,9 @@ class PowerTheftReport(BaseModel):
     preferred_contact_method: Literal["phone", "email"] | None = None
     reporter_contact: str | None = None
 
-    def territory_text(self) -> str:
-        return f"{self.address_line1}, {self.city} {self.zip_code}"
+    def territory_parts(self) -> tuple[str, str]:
+        """(ZIP, city) for territory.check_location; the street is never keyword-checked."""
+        return self.zip_code, self.city
 
 
 class CaseReceipt(BaseModel):

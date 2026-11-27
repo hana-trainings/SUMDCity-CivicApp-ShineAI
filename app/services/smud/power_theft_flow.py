@@ -12,7 +12,13 @@ from typing import Any
 from app.models.smud_issue import PowerTheftReport, StepResult
 from app.services import territory
 from app.services.seed_data import load_json
-from app.services.smud.issue_report_types import is_skip, normalize, parse_email, parse_phone
+from app.services.smud.issue_report_types import (
+    is_skip,
+    normalize,
+    parse_email,
+    parse_phone,
+    smart_title,
+)
 
 STEPS = (
     "incident_date",
@@ -30,6 +36,7 @@ STEPS = (
 )
 CONTACT_STEPS = ("preferred_contact_method", "reporter_contact")  # only when permission is yes
 MIN_DESCRIPTION = 10
+DATE_OPTIONS_KEY = "_date_options"  # scratch: the two readings of an ambiguous date
 
 LABELS = {
     "incident_date": "When you noticed it",
@@ -121,19 +128,21 @@ def parse_incident_date(text: str, today: date | None = None) -> tuple[list[date
     norm = normalize(text)
     relative = _relative_date(norm, today)
     if relative:
-        return [relative], ""
-    candidates = _slash_candidates(norm) or _named_month_candidates(norm, today)
+        return _check_bounds([relative], today)  # "999 weeks ago" must respect the min year
+    candidates = _slash_candidates(norm, today) or _named_month_candidates(norm, today)
     if not candidates:
         return [], "I didn't catch that date. Try something like yesterday or March 5, 2026."
     return _check_bounds(candidates, today)
 
 
-def _slash_candidates(norm: str) -> list[date]:
+def _slash_candidates(norm: str, today: date) -> list[date]:
     match = SLASH_DATE.search(norm)
     if not match:
         return []
     first, second, year = (int(part) for part in match.groups())
-    year = year + 2000 if year < 100 else year
+    if year < 100:
+        # "3/5/99" means 1999, not 2099: a 2-digit year is never in the future.
+        year = 2000 + year if 2000 + year <= today.year else 1900 + year
     readings = [_safe_date(year, first, second)]  # US order (month/day) first
     if first != second and first <= 12 and second <= 12:
         readings.append(_safe_date(year, second, first))  # both parts could be the month
@@ -185,7 +194,7 @@ def parse_one_line_address(text: str) -> dict[str, str]:
         result["address_line1"] = parts[0]
     city = parts[-1] if len(parts) >= 2 else ""
     if city and not re.search(r"\d", city):
-        result["city"] = city.title() if city.islower() else city
+        result["city"] = smart_title(city)
     return result
 
 
@@ -200,16 +209,39 @@ def apply_answer(fields: dict[str, Any], step: str, text: str) -> StepResult:
 
 
 def _incident_date(fields: dict[str, Any], text: str) -> StepResult:
-    candidates, problem = parse_incident_date(text)
-    if not candidates:
-        return StepResult(ok=False, message=problem)
+    pending = fields.get(DATE_OPTIONS_KEY, [])  # two readings offered last turn, if any
+    picked = _pick_offered_date(text, pending)
+    candidates, problem = ([picked], "") if picked else parse_incident_date(text)
     if len(candidates) > 1:
-        options = [(friendly_date(d), friendly_date(d)) for d in candidates]
+        fields[DATE_OPTIONS_KEY] = [d.isoformat() for d in candidates]
         return StepResult(
-            ok=False, message="Just to be sure, which date did you mean?", choices=options
+            ok=False,
+            message="Just to be sure, which date did you mean?",
+            choices=_date_choices(candidates),
         )
+    if not candidates:
+        # Keep the two date chips on screen if we were in the middle of asking.
+        offered = [date.fromisoformat(value) for value in pending]
+        return StepResult(ok=False, message=problem, choices=_date_choices(offered))
+    fields.pop(DATE_OPTIONS_KEY, None)
     fields["incident_date"] = candidates[0].strftime("%m/%d/%Y")
     return StepResult(ok=True)
+
+
+def _date_choices(dates: list[date]) -> list[tuple[str, str]]:
+    return [(friendly_date(d), friendly_date(d)) for d in dates]
+
+
+def _pick_offered_date(text: str, offered: list[str]) -> date | None:
+    """Understand "the first one" / "second" after we offered two dates."""
+    if len(offered) != 2:
+        return None
+    words = set(re.findall(r"[a-z0-9]+", normalize(text)))
+    if words & {"first", "1st", "former"} or normalize(text) in {"1", "one"}:
+        return date.fromisoformat(offered[0])
+    if words & {"second", "2nd", "latter", "other"} or normalize(text) in {"2", "two"}:
+        return date.fromisoformat(offered[1])
+    return None
 
 
 def _offender_name(fields: dict[str, Any], text: str) -> StepResult:
@@ -219,7 +251,9 @@ def _offender_name(fields: dict[str, Any], text: str) -> StepResult:
 
 def _address_line1(fields: dict[str, Any], text: str) -> StepResult:
     parsed = parse_one_line_address(text)
-    if "zip_code" in parsed and not territory.check_address(text).in_territory:
+    # Only the city part is checked against excluded cities, never the street name.
+    in_area = territory.check_location(parsed.get("zip_code", ""), city=parsed.get("city", ""))
+    if "zip_code" in parsed and not in_area.in_territory:
         return StepResult(ok=False, message=_not_in_area_message())
     street = parsed.get("address_line1") or text.split(",")[0].strip()
     if not re.search(r"\d", street) or len(street) < 4:
@@ -244,9 +278,9 @@ def _city(fields: dict[str, Any], text: str) -> StepResult:
     city = re.sub(r"\d{5}(-\d{4})?|,|\bca\b", " ", text, flags=re.I).strip()
     if len(city) < 2 or re.search(r"\d", city):
         return StepResult(ok=False, message="Which city is that in?")
-    if zip_code and not territory.check_address(text).in_territory:
+    if zip_code and not territory.check_location(zip_code, city=city).in_territory:
         return StepResult(ok=False, message=_not_in_area_message())
-    fields["city"] = " ".join(city.split()).title() if city.islower() else " ".join(city.split())
+    fields["city"] = smart_title(city)
     if zip_code:
         fields["zip_code"] = zip_code
     return StepResult(ok=True)
@@ -257,7 +291,7 @@ def _zip_code(fields: dict[str, Any], text: str) -> StepResult:
     if not zip_code:
         return StepResult(ok=False, message="I didn't catch that ZIP. Is it 5 digits, like 95814?")
     # Check the city too: the territory rules reject some city names even with a good ZIP.
-    check = territory.check_address(f"{fields.get('city', '')} {zip_code}")
+    check = territory.check_location(zip_code, city=fields.get("city", ""))
     if not check.in_territory:
         return StepResult(ok=False, message=_not_in_area_message())
     fields["zip_code"] = zip_code

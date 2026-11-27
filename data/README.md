@@ -39,6 +39,7 @@ Most values were scraped from smud.org on 2026-07-05. ZIP averages are illustrat
 | `rates.json` | `summer_peak_rate` fixed the same way; mid-peak and non-summer values added | Same bug |
 | `benchmarks.json` | Added `housing_defaults` and `housing_type_benchmark_group` | The defaults were hard-coded in old Python; `townhouse` (in the spec) had no data, so it uses the single-family values |
 | `issue_keywords.json` | New file; later added `emergency.imminent_danger_patterns` (regex, e.g. "on fire", "someone is hurt") | Safety keywords were hard-coded in old Python; the trainer should be able to review every safety trigger without reading code |
+| `issue_keywords.json` | Added `emergency.hazard_words` (object + state word groups, e.g. "line" + "down", "meter" + "smoking") and the `flames` imminent-danger pattern | Review found everyday phrases ("the power lines are down", "tree fell on power line") slipped past the exact keyword list |
 | `issue_forms.json` | Added `forms.power_theft.official_url` (`https://www.smud.org/Customer-Support/Power-Theft-Form`) | Power theft receipts had no official link; URL came from the old repo's code and returned HTTP 200 on 2026-11-27 |
 
 ## Rules the code must follow

@@ -14,7 +14,13 @@ from typing import Any
 from app.models.smud_issue import PHONE_PLACEHOLDER, StepResult, StreetlightReport
 from app.services import territory
 from app.services.seed_data import load_json
-from app.services.smud.issue_report_types import is_skip, normalize, parse_email, parse_phone
+from app.services.smud.issue_report_types import (
+    is_skip,
+    normalize,
+    parse_email,
+    parse_phone,
+    smart_title,
+)
 
 STEPS = (
     "light_type",
@@ -159,9 +165,10 @@ def match_city_zip(text: str) -> tuple[str | None, str]:
     zip_code = territory.extract_zip(text)
     city_words = normalize(re.sub(r"\d{5}(-\d{4})?|\bca\b|,|-", " ", text, flags=re.I))
     if zip_code:
-        by_zip = [choice for choice in choices if choice.endswith(f" - {zip_code}")]
-        if not by_zip and not territory.check_address(text).in_territory:
+        # Only the city words are checked against excluded cities (never a street name).
+        if not territory.check_location(zip_code, city=city_words).in_territory:
             return None, _not_in_area_message()
+        by_zip = [choice for choice in choices if choice.endswith(f" - {zip_code}")]
         if not by_zip:
             return None, "I don't have that ZIP on SMUD's street light list. Is it one of these?"
         named = [choice for choice in by_zip if city_words and city_words in choice.lower()]
@@ -222,7 +229,7 @@ def parse_address(text: str, *, need_suffix: bool = False) -> dict[str, str] | N
         return None
     else:
         street, suffix = rest, "None"
-    street = street.title() if street.islower() else street  # "hedgerow" -> "Hedgerow"
+    street = smart_title(street)  # "hedgerow" -> "Hedgerow", but "21st" stays "21st"
     return {"house_number": house, "street_name": street, "street_suffix": suffix}
 
 
@@ -253,7 +260,7 @@ def parse_name(text: str) -> str | None:
     name = NAME_PREFIX.sub("", (text or "").strip()).strip(" .!")
     if not name or not re.search(r"[A-Za-z]", name) or len(name) > 80:
         return None
-    return name.title() if name.islower() else name
+    return smart_title(name)
 
 
 # ---------- step answers ----------
@@ -300,7 +307,9 @@ def _problem_types(fields: dict[str, Any], text: str) -> StepResult:
 
 
 def _city_zip(fields: dict[str, Any], text: str) -> StepResult:
-    value, message = match_city_zip(text)
+    address = find_address_in_sentence(text)
+    # For a pasted full address, read the city only from the part after the street.
+    value, message = match_city_zip(_location_after_street(text) if address else text)
     if not value:
         # "Sacramento" alone: offer just that city's ZIP chips instead of the whole list.
         city = normalize(text)
@@ -308,10 +317,8 @@ def _city_zip(fields: dict[str, Any], text: str) -> StepResult:
         return StepResult(ok=False, message=message, choices=_same(same_city))
     fields["city_zip"] = value
     # A full address typed here also answers the address question (AC3).
-    if "address" not in fields:
-        address = find_address_in_sentence(text)
-        if address:
-            fields["address"] = address
+    if "address" not in fields and address:
+        fields["address"] = address
     return StepResult(ok=True)
 
 
@@ -323,14 +330,20 @@ def _address(fields: dict[str, Any], text: str) -> StepResult:
             message="I need a house number and street, like 5005 Windplay Drive.",
         )
     if territory.extract_zip(text):
-        check = territory.check_address(text)
-        if not check.in_territory:
-            return StepResult(ok=False, message=_not_in_area_message())
-        city_zip, _ = match_city_zip(text)
+        city_zip, message = match_city_zip(_location_after_street(text))
+        if message == _not_in_area_message():
+            return StepResult(ok=False, message=message)
         if city_zip:
             fields["city_zip"] = city_zip  # the pasted ZIP is the most precise answer
     fields["address"] = parsed
     return StepResult(ok=True)
+
+
+def _location_after_street(text: str) -> str:
+    """The "City, CA ZIP" part of a pasted address, so a street like "Roseville Rd" is
+    never mistaken for the city. Without commas we only trust the ZIP."""
+    parts = text.split(",", 1)
+    return parts[1] if len(parts) == 2 else (territory.extract_zip(text) or "")
 
 
 def _cross_streets(fields: dict[str, Any], text: str) -> StepResult:
@@ -428,10 +441,11 @@ def extract_ahead(fields: dict[str, Any], text: str) -> None:
     """
     if "address" not in fields:
         address = find_address_in_sentence(text)
-        zip_ok = territory.extract_zip(text) is None or territory.check_address(text).in_territory
-        if address and zip_ok:
+        city_zip, message = (None, "")
+        if territory.extract_zip(text):
+            city_zip, message = match_city_zip(_location_after_street(text))
+        if address and message != _not_in_area_message():
             fields["address"] = address
-            city_zip, _ = match_city_zip(text) if territory.extract_zip(text) else (None, "")
             if city_zip and "city_zip" not in fields:
                 fields["city_zip"] = city_zip
     if "ud_number" not in fields and (labeled := UD_PATTERN.search(text)):

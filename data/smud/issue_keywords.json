@@ -38,9 +38,74 @@
       "\\binjured\\b",
       "\\b(?:immediate|imminent) danger\\b",
       "\\bin danger\\b",
-      "\\blife[- ]threatening\\b"
+      "\\blife[- ]threatening\\b",
+      "\\bflames?\\b"
     ],
-    "_imminent_note": "Regular expressions (case-insensitive) for imminent danger in any report, e.g. power theft (source 6.3.4). A match shows safety advice instead of a form; false alarms are acceptable."
+    "_imminent_note": "Regular expressions (case-insensitive) for imminent danger in any report, e.g. power theft (source 6.3.4). A match shows safety advice instead of a form; false alarms are acceptable.",
+    "hazard_words": {
+      "_note": "Word-group check (whole words, simple plurals, any order). A message with one 'objects' word AND one 'states' word is an emergency. Tree words + line words together are an emergency even without a state word. Instruction type: tree + line -> tree_on_line; an 'exposed_states' word -> exposed_line; an 'equipment_objects' word -> damaged_equipment; otherwise downed_line.",
+      "objects": [
+        "line",
+        "powerline",
+        "wire",
+        "cable",
+        "pole",
+        "transformer",
+        "meter",
+        "tree",
+        "branch",
+        "limb"
+      ],
+      "states": [
+        "down",
+        "fell",
+        "fallen",
+        "falling",
+        "hanging",
+        "sagging",
+        "touching",
+        "lying",
+        "laying",
+        "exposed",
+        "bare",
+        "smoking",
+        "smoke",
+        "fire",
+        "burning",
+        "flame",
+        "sparking",
+        "spark",
+        "buzzing",
+        "arcing",
+        "snapped",
+        "knocked",
+        "toppled",
+        "dangling",
+        "melting",
+        "exploded",
+        "blew"
+      ],
+      "tree_objects": [
+        "tree",
+        "branch",
+        "limb"
+      ],
+      "line_objects": [
+        "line",
+        "powerline",
+        "wire",
+        "cable"
+      ],
+      "equipment_objects": [
+        "pole",
+        "meter",
+        "transformer"
+      ],
+      "exposed_states": [
+        "exposed",
+        "bare"
+      ]
+    }
   },
   "report_types": {
     "streetlight": {

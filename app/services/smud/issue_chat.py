@@ -9,6 +9,7 @@ Fully rule-based, so it works without OpenAI.
 """
 
 from types import ModuleType
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -18,6 +19,7 @@ from app.services import territory
 from app.services.smud import issue_cases, issue_safety, power_theft_flow, streetlight_flow
 from app.services.smud.issue_report_types import (
     detect_report_type,
+    has_change_words,
     is_confirm,
     normalize,
     pole_graffiti_info,
@@ -40,8 +42,6 @@ INTRO_NOTE = "I'll ask a few short questions. Nothing is saved until you check i
 CONFIRM_CHOICES = [Choice(label="Submit report", value="submit"),
                    Choice(label="Change something", value="change")]
 ACKS = ("Got it.", "Thanks.", "Okay.", "Great.")
-CHANGE_WORDS = ("change", "edit", "fix", "wrong", "no", "not right", "update")
-
 
 def start() -> ChatState:
     state = ChatState()
@@ -176,10 +176,9 @@ def _show_confirm(state: ChatState, prefix: str = "") -> None:
 
 
 def _handle_confirm(state: ChatState, text: str) -> None:
-    norm = normalize(text)
-    if is_confirm(text):
+    if is_confirm(text):  # clean "yes" only; "yes but the phone is wrong" is a change
         _submit(state)
-    elif any(word in norm.split() or norm.startswith(word) for word in CHANGE_WORDS):
+    elif has_change_words(text):
         state.step = "change"
         state.add_assistant(
             "Sure. What would you like to change?", _choices(_flow(state).change_choices())
@@ -204,8 +203,26 @@ def _handle_change(state: ChatState, text: str) -> None:
     _ask_next(state, "Okay. ")
 
 
+def _emergency_in_answers(fields: dict[str, Any]) -> EmergencyInfo | None:
+    """Defense in depth: run the safety gate over every saved answer before submitting.
+
+    Each answer is checked on its own, so words from two different answers never
+    combine into a false alarm.
+    """
+    for value in fields.values():
+        texts = value.values() if isinstance(value, dict) else [value]
+        for text in texts:
+            if isinstance(text, str) and (info := issue_safety.check_emergency(text)):
+                return info
+    return None
+
+
 def _submit(state: ChatState) -> None:
     kind = state.data["flow"]
+    emergency = _emergency_in_answers(state.fields)
+    if emergency:
+        _show_emergency(state, emergency)
+        return
     try:
         report = _flow(state).build_report(state.fields)
         receipt = issue_cases.submit_case(kind, report)

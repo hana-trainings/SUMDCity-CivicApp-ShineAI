@@ -52,9 +52,45 @@ def detect_emergency_type(text: str) -> IssueType | None:
     for keyword in data["keywords"]:
         if keyword.lower() in norm:
             return _kind_for_keyword(keyword.lower())
+    hazard = _hazard_word_type(norm)
+    if hazard:
+        return hazard
     if any(re.search(pattern, norm) for pattern in _imminent_danger_patterns()):
         return IssueType.DOWNED_LINE
     return None
+
+
+def _words(norm: str) -> set[str]:
+    """Whole words plus their singular form, so "lines" also counts as "line"."""
+    words = set(re.findall(r"[a-z]+", norm))
+    singles = {word[:-2] for word in words if word.endswith("es")}
+    singles |= {word[:-1] for word in words if word.endswith("s")}
+    return words | singles
+
+
+def _hazard_word_type(norm: str) -> IssueType | None:
+    """Catch everyday phrasing the fixed keyword list misses, e.g. "the power lines are down".
+
+    A hazard object (line, wire, pole, meter, tree...) AND a hazard state (down, fell,
+    smoking, buzzing...) anywhere in the message, in any order. A tree or branch with a
+    line or wire is an emergency on its own. Word lists: issue_keywords.json -> hazard_words.
+    """
+    groups = _keywords()["hazard_words"]
+    words = _words(norm)
+    has_tree = bool(words & set(groups["tree_objects"]))
+    has_line = bool(words & set(groups["line_objects"]))
+    has_state = bool(words & set(groups["states"]))
+    if has_tree and has_line:
+        return IssueType.TREE_ON_LINE
+    if not (has_state and words & set(groups["objects"])):
+        return None
+    if words & set(groups["exposed_states"]):
+        return IssueType.EXPOSED_LINE
+    if words & set(groups["equipment_objects"]):
+        return IssueType.DAMAGED_EQUIPMENT
+    if has_tree:
+        return IssueType.TREE_ON_LINE
+    return IssueType.DOWNED_LINE
 
 
 def build_emergency_info(issue_type: IssueType) -> EmergencyInfo:

@@ -58,14 +58,27 @@ def _zip_in_territory(zip_code: str) -> bool:
 
 
 def check_address(text: str) -> TerritoryCheck:
-    """Check an address, a "City - ZIP" choice, or a bare ZIP against all six rules."""
-    zip_code = extract_zip(text)
+    """Check an address, a "City - ZIP" choice, or a bare ZIP against all six rules.
+
+    Rule 6 reads the WHOLE text here, so a street like "Roseville Rd" also counts.
+    When you know which part is the city, use check_location() instead.
+    """
+    return check_location(text)
+
+
+def check_location(zip_text: str, city: str | None = None) -> TerritoryCheck:
+    """Like check_address, but the city keyword rule (6) reads only `city` when given.
+
+    Report Issue knows the city separately (a "City - ZIP" chip or a city answer), so
+    "5000 Roseville Rd, North Highlands - 95660" is judged by "North Highlands" only.
+    """
+    zip_code = extract_zip(zip_text)
     if zip_code is None:
         return TerritoryCheck(False, None, MISSING_ZIP_MESSAGE)
     if not _zip_in_territory(zip_code):
         return TerritoryCheck(False, zip_code, OUT_OF_AREA_MESSAGE)
-    lower = text.lower()
-    if any(city in lower for city in _territory_data()["excluded_city_keywords"]):
+    city_text = (zip_text if city is None else city).lower()
+    if any(keyword in city_text for keyword in _territory_data()["excluded_city_keywords"]):
         return TerritoryCheck(False, zip_code, OUT_OF_AREA_MESSAGE)
     return TerritoryCheck(True, zip_code)
 

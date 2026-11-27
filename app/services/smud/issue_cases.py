@@ -44,7 +44,7 @@ def official_form_url(kind: ReportKind) -> str | None:
 
 def submit_case(kind: ReportKind, report: StreetlightReport | PowerTheftReport) -> CaseReceipt:
     """Re-check territory, then write case_<id>.json. Raises OutOfTerritoryError."""
-    check = territory.check_address(report.territory_text())
+    check = territory.check_location(*report.territory_parts())
     if not check.in_territory:
         raise OutOfTerritoryError(check.message)
 

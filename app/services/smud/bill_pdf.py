@@ -21,17 +21,30 @@ NO_NUMBERS_MESSAGE = (
 )
 
 # Regex rules from source 6.2, tried in order (first match wins).
+AMOUNT_LABELS = r"(?:Total Amount Due|Amount Due|Current Charges)"
 AMOUNT_PATTERNS = [
-    r"(?:Total Amount Due|Amount Due|Current Charges)[:\s]*\$?\s*([0-9,]+\.?[0-9]*)",
+    # Best: a "$12.34" shortly after the label. Skips a due date printed in between
+    # ("Amount Due 12/15/2026 $145.20" must give 145.20, not 12).
+    AMOUNT_LABELS + r"[^$\n]{0,40}\$\s*([0-9,]+\.[0-9]{2})",
+    # A plain number right after the label, but never the start of a date like 12/15.
+    AMOUNT_LABELS + r"[:\s]*\$?\s*([0-9,]+(?:\.[0-9]{1,2})?)(?![0-9/])",
     r"Total[:\s]*\$?\s*([0-9,]+\.[0-9]{2})",
 ]
 KWH_PATTERNS = [
     r"(?:Total\s+)?(?:Energy|Electricity|kWh)\s*(?:Used|Usage|Consumption)?[:\s]*"
     r"([0-9,]+\.?[0-9]*)\s*kWh",
     r"([0-9,]+\.?[0-9]*)\s*kWh",
+    # Number AFTER the unit: "Total kWh used 750".
+    r"kWh\s*(?:used|usage)[:\s]*([0-9,]+\.?[0-9]*)\b",
 ]
-# Prefer Sacramento-area ZIPs; a bill also prints SMUD's own address and other numbers.
-ZIP_PATTERNS = [r"\b(958\d{2}|956\d{2}|957\d{2})\b", r"\b(\d{5})(?:-\d{4})?\b"]
+# The service-address ZIP is the one that matters. A bill also prints SMUD's own
+# PO box ZIP (958xx), so look on the "Service Address" line first, then fall back to
+# the first Sacramento-area ZIP, then any ZIP.
+ZIP_PATTERNS = [
+    r"Service Address[:\s]*[^\n]*?\b(\d{5})(?:-\d{4})?\b",
+    r"\b(958\d{2}|956\d{2}|957\d{2})\b",
+    r"\b(\d{5})(?:-\d{4})?\b",
+]
 ADDRESS_PATTERN = (
     r"(?:Service Address|Billing Address|Mailing Address)[:\s]*\n?\s*"
     r"([0-9]+\s+[A-Za-z0-9 .\-]+?)(?:\n|,)"

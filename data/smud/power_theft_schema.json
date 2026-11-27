@@ -1,0 +1,20 @@
+{
+  "months": [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ],
+  "locationTypes": ["home", "business"],
+  "contactPermission": ["yes", "no"],
+  "preferredContactMethods": ["phone", "email"],
+  "evidenceTypes": [
+    "visual_tampering",
+    "meter_bypass",
+    "unauthorized_connection",
+    "billing_irregularities",
+    "self_admission",
+    "other"
+  ],
+  "severityLevels": ["low", "medium", "high", "critical"],
+  "minIncidentYear": 2013,
+  "maxIncidentYear": 2100
+}

@@ -1,0 +1,18 @@
+{
+  "last_refreshed": "2026-07-05",
+  "source": "smud.org scraper",
+  "urls": {
+    "residential_rates": "https://www.smud.org/Rate-Information/Residential-Rates",
+    "rebates_home": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home",
+    "streetlight": "https://www.smud.org/Customer-Support/Report-a-dark-street-light",
+    "outages": "https://www.smud.org/Customer-Support/Outages"
+  },
+  "files_updated": [
+    "rates.json",
+    "tou_schedules.json",
+    "benchmarks.json",
+    "incentives.json",
+    "emergency_contacts.json",
+    "issue_forms.json"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "last_updated": "2026-07-05",
+  "last_refreshed": "2026-07-05",
+  "source": "Scraped from smud.org",
+  "source_url": "https://www.smud.org/Rate-Information/Residential-Rates",
+  "scraped": {
+    "summer_off_peak_rate": 0.155,
+    "summer_peak_rate": 0.3765,
+    "system_infrastructure_fixed_charge": 27.0,
+    "smud_avg_bill_750_kwh": 149.0,
+    "competitor_avg_bills_750_kwh": {
+      "Pacific Gas & Electric": 290.0,
+      "Turlock": 139.0,
+      "Roseville": 156.0,
+      "Modesto": 175.0,
+      "LADWP": 217.0,
+      "Southern California Edison": 283.0,
+      "San Diego Gas and Electric": 322.0
+    },
+    "peak_hours": "Weekdays 5 PM to 8 PM",
+    "summer_mid_peak_rate": 0.2139,
+    "non_summer_peak_rate": 0.1776,
+    "non_summer_off_peak_rate": 0.1285
+  },
+  "plans": [
+    {
+      "id": "residential_tou",
+      "name": "Residential Time-of-Day",
+      "description": "Standard SMUD residential TOU plan",
+      "components": {
+        "generation": 0.1008,
+        "transmission": 0.018,
+        "distribution": 0.024,
+        "fixed_monthly": 27.0,
+        "taxes_and_fees_rate": 0.02
+      },
+      "tou_periods": {
+        "peak": {
+          "rate_adder": 0.0,
+          "hours": "17:00-20:00",
+          "days": "weekdays"
+        },
+        "off_peak": {
+          "rate_adder": 0.0,
+          "hours": "all other",
+          "days": "weekends_and_holidays"
+        }
+      }
+    },
+    {
+      "id": "residential_flat",
+      "name": "Residential Flat Rate",
+      "description": "Simple flat-rate residential plan",
+      "components": {
+        "generation": 0.095,
+        "transmission": 0.018,
+        "distribution": 0.024,
+        "fixed_monthly": 10.0,
+        "taxes_and_fees_rate": 0.02
+      },
+      "tou_periods": null
+    }
+  ],
+  "rates_note": "summer_peak_rate fixed on 2026-11-27 (was 0.155, same as off-peak). Source: https://www.smud.org/Rate-Information/Residential-rates/Time-of-Day-5-8pm-Rate/Rate-details"
+}

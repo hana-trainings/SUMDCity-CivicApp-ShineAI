@@ -1,0 +1,30 @@
+{
+  "last_updated": "2026-07-05",
+  "source": "SMUD service area guidance — smud.org/Corporate/About-us/SMUDs-Territory-Map",
+  "official_lookup_url": "https://myaccount.smud.org/manage/startservice/address",
+  "note": "No public SMUD address-validation API. This demo uses ZIP/city allowlists; production should call SMUD's official start-service address lookup.",
+  "smud_zip_prefixes": ["958"],
+  "smud_zips": [
+    "95608", "95609", "95610", "95615", "95621", "95624", "95626", "95628",
+    "95630", "95632", "95638", "95639", "95641", "95652", "95655", "95660", "95662",
+    "95670", "95673", "95680", "95683", "95690", "95693", "95811", "95812",
+    "95813", "95814", "95815", "95816", "95817", "95818", "95819", "95820",
+    "95821", "95822", "95823", "95824", "95825", "95826", "95827", "95828",
+    "95829", "95830", "95831", "95832", "95833", "95834", "95835", "95836",
+    "95837", "95838", "95841", "95842", "95843", "95864", "95865", "95866",
+    "95867", "95894", "95899", "95742", "95757", "95758", "95759"
+  ],
+  "excluded_zips": [
+    "91377", "90001", "90210", "95677", "95678", "95746", "95747",
+    "95648", "95661", "95681", "95765"
+  ],
+  "excluded_city_keywords": [
+    "los angeles",
+    "roseville",
+    "rocklin",
+    "lincoln",
+    "el dorado hills",
+    "san francisco",
+    "ventura"
+  ]
+}

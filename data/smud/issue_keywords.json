@@ -1,0 +1,80 @@
+{
+  "_note": "Safety and routing keywords for Report Issue. Moved here from the old repo's Python (issue_reporting.py, models/issue_reporting.py, issue_intent.py, report_types.py) so the trainer can review them without reading code. Matching is case-insensitive substring. Changes to emergency lists must keep their unit tests passing.",
+  "last_updated": "2026-11-27",
+  "emergency": {
+    "issue_types": [
+      "downed_line",
+      "exposed_line",
+      "tree_on_line",
+      "damaged_equipment"
+    ],
+    "instructions_key_for_type": {
+      "downed_line": "downed_line",
+      "exposed_line": "exposed_line",
+      "tree_on_line": "tree_on_line",
+      "damaged_equipment": "downed_line"
+    },
+    "keywords": [
+      "downed line",
+      "downed power",
+      "power line down",
+      "exposed wire",
+      "spark",
+      "tree on line",
+      "tree touching line",
+      "live wire",
+      "damaged pole",
+      "broken support arm"
+    ]
+  },
+  "report_types": {
+    "streetlight": {
+      "keywords": [
+        "street light",
+        "streetlight",
+        "street lamp",
+        "dark street",
+        "light pole",
+        "lamp post",
+        "streetlight out",
+        "street light out",
+        "street light failure",
+        "street light not working",
+        "light not working"
+      ]
+    },
+    "power_theft": {
+      "keywords": [
+        "power theft",
+        "stealing power",
+        "stealing electricity",
+        "meter tamper",
+        "tampered meter",
+        "bypass meter",
+        "bypassing",
+        "meter bypass",
+        "illegal hookup",
+        "illegal connection",
+        "theft of power",
+        "theft of electricity"
+      ]
+    },
+    "pole_graffiti": {
+      "status": "coming_soon",
+      "label": "Signs on poles / graffiti",
+      "official_url": "https://www.smud.org/Customer-Support/Report-signs-on-poles-and-graffiti",
+      "keywords": [
+        "graffiti",
+        "sign on pole",
+        "signs on pole",
+        "sign on a pole",
+        "illegal sign",
+        "poster on pole",
+        "flyer on pole",
+        "banner on pole",
+        "tagged pole",
+        "spray paint"
+      ]
+    }
+  }
+}

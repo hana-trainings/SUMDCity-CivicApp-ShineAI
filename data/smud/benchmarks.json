@@ -1,0 +1,184 @@
+{
+  "last_updated": "2026-07-05",
+  "source": "Partially scraped from smud.org",
+  "privacy_note": "All benchmarks use aggregated, anonymized data. Minimum cohort size: 50 households.",
+  "minimum_cohort_size": 50,
+  "zip_averages": {
+    "95814": {
+      "avg_kwh": 620,
+      "avg_bill": 118.5,
+      "cohort_size": 312
+    },
+    "95816": {
+      "avg_kwh": 580,
+      "avg_bill": 112.0,
+      "cohort_size": 287
+    },
+    "95819": {
+      "avg_kwh": 710,
+      "avg_bill": 134.2,
+      "cohort_size": 198
+    },
+    "95820": {
+      "avg_kwh": 650,
+      "avg_bill": 122.8,
+      "cohort_size": 245
+    },
+    "95822": {
+      "avg_kwh": 590,
+      "avg_bill": 114.3,
+      "cohort_size": 176
+    },
+    "95825": {
+      "avg_kwh": 540,
+      "avg_bill": 105.6,
+      "cohort_size": 221
+    },
+    "95826": {
+      "avg_kwh": 680,
+      "avg_bill": 128.4,
+      "cohort_size": 189
+    },
+    "95831": {
+      "avg_kwh": 720,
+      "avg_bill": 136.0,
+      "cohort_size": 156
+    },
+    "95833": {
+      "avg_kwh": 600,
+      "avg_bill": 116.0,
+      "cohort_size": 203
+    },
+    "95834": {
+      "avg_kwh": 630,
+      "avg_bill": 119.8,
+      "cohort_size": 167
+    },
+    "95835": {
+      "avg_kwh": 670,
+      "avg_bill": 126.5,
+      "cohort_size": 142
+    },
+    "95838": {
+      "avg_kwh": 560,
+      "avg_bill": 109.2,
+      "cohort_size": 134
+    },
+    "95841": {
+      "avg_kwh": 740,
+      "avg_bill": 139.5,
+      "cohort_size": 128
+    },
+    "95842": {
+      "avg_kwh": 610,
+      "avg_bill": 117.4,
+      "cohort_size": 195
+    },
+    "95864": {
+      "avg_kwh": 550,
+      "avg_bill": 107.8,
+      "cohort_size": 118
+    }
+  },
+  "similar_homes": {
+    "single_family_small": {
+      "sqft_min": 0,
+      "sqft_max": 1500,
+      "occupants_min": 1,
+      "occupants_max": 3,
+      "avg_kwh": 520,
+      "avg_bill": 102.0,
+      "cohort_size": 89
+    },
+    "single_family_medium": {
+      "sqft_min": 1501,
+      "sqft_max": 2500,
+      "occupants_min": 2,
+      "occupants_max": 5,
+      "avg_kwh": 680,
+      "avg_bill": 128.0,
+      "cohort_size": 124
+    },
+    "single_family_large": {
+      "sqft_min": 2501,
+      "sqft_max": 99999,
+      "occupants_min": 3,
+      "occupants_max": 99,
+      "avg_kwh": 890,
+      "avg_bill": 165.0,
+      "cohort_size": 67
+    },
+    "multifamily_small": {
+      "sqft_min": 0,
+      "sqft_max": 1200,
+      "occupants_min": 1,
+      "occupants_max": 3,
+      "avg_kwh": 380,
+      "avg_bill": 78.0,
+      "cohort_size": 95
+    },
+    "multifamily_medium": {
+      "sqft_min": 1201,
+      "sqft_max": 2000,
+      "occupants_min": 2,
+      "occupants_max": 5,
+      "avg_kwh": 480,
+      "avg_bill": 95.0,
+      "cohort_size": 72
+    },
+    "condo": {
+      "sqft_min": 0,
+      "sqft_max": 2000,
+      "occupants_min": 1,
+      "occupants_max": 4,
+      "avg_kwh": 420,
+      "avg_bill": 86.0,
+      "cohort_size": 58
+    }
+  },
+  "smud_service_area": {
+    "avg_kwh": 750,
+    "avg_bill": 149.0,
+    "cohort_size": 45000,
+    "source": "SMUD.org residential rates page (750 kWh/month reference)"
+  },
+  "comparability_note": "Comparisons with investor-owned utilities (PG&E, SCE, SDG&E) and Community Choice Aggregators may not be directly comparable due to different rate structures, climate zones, tier designs, and split billing (CCA generation vs. IOU transmission and distribution).",
+  "last_refreshed": "2026-07-05",
+  "source_url": "https://www.smud.org/Rate-Information/Residential-Rates",
+  "zip_averages_note": "ZIP-level averages are not published on smud.org. Values are illustrative aggregates for demo benchmarking until SMUD provides an official API.",
+  "utility_comparison_750_kwh": {
+    "Pacific Gas & Electric": 290.0,
+    "Turlock": 139.0,
+    "Roseville": 156.0,
+    "Modesto": 175.0,
+    "LADWP": 217.0,
+    "Southern California Edison": 283.0,
+    "San Diego Gas and Electric": 322.0
+  },
+  "housing_defaults": {
+    "_note": "Used when the customer (or PDF) gives no home size or occupants. Moved here from the old repo's chat_orchestrator.py. townhouse uses the single_family values and benchmark groups.",
+    "single_family": {
+      "home_size_sqft": 1800,
+      "occupants": 3
+    },
+    "townhouse": {
+      "home_size_sqft": 1800,
+      "occupants": 3
+    },
+    "condo": {
+      "home_size_sqft": 1100,
+      "occupants": 2
+    },
+    "multifamily": {
+      "home_size_sqft": 900,
+      "occupants": 2
+    }
+  },
+  "housing_type_benchmark_group": {
+    "_note": "Which similar_homes groups (key prefix) each housing type compares against.",
+    "single_family": "single_family",
+    "townhouse": "single_family",
+    "condo": "condo",
+    "multifamily": "multifamily"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "last_updated": "2026-11-27",
+  "source": "Scraped from smud.org",
+  "plan_id": "residential_tou",
+  "peak_hours": {
+    "start": "17:00",
+    "end": "20:00",
+    "days": "weekdays",
+    "description": "Weekdays 5 PM to 8 PM"
+  },
+  "off_peak_hours": {
+    "days": "weekends_and_holidays",
+    "description": "Weekends and designated holidays are off-peak all day"
+  },
+  "rates": {
+    "peak_rate_per_kwh": 0.3765,
+    "mid_peak_rate_per_kwh": 0.2139,
+    "off_peak_rate_per_kwh": 0.155,
+    "super_off_peak_rate_per_kwh": 0.098
+  },
+  "appliances": {
+    "dishwasher": {
+      "name": "Dishwasher",
+      "kwh_per_hour": 1.2,
+      "typical_duration_hours": 1.5
+    },
+    "clothes_dryer": {
+      "name": "Clothes Dryer",
+      "kwh_per_hour": 3.0,
+      "typical_duration_hours": 1.0
+    },
+    "clothes_washer": {
+      "name": "Clothes Washer",
+      "kwh_per_hour": 0.5,
+      "typical_duration_hours": 1.0
+    },
+    "ev_charger": {
+      "name": "EV Charger (Level 2)",
+      "kwh_per_hour": 7.2,
+      "typical_duration_hours": 4.0
+    },
+    "water_heater": {
+      "name": "Electric Water Heater",
+      "kwh_per_hour": 4.5,
+      "typical_duration_hours": 2.0
+    },
+    "pool_pump": {
+      "name": "Pool Pump",
+      "kwh_per_hour": 2.0,
+      "typical_duration_hours": 6.0
+    }
+  },
+  "last_refreshed": "2026-07-05",
+  "source_url": "https://www.smud.org/Rate-Information/Residential-Rates",
+  "rates_note": "Standard Time-of-Day (5-8 p.m.) rate, SUMMER season (Jun 1 - Sep 30, 2026). Fixed in this repo on 2026-11-27: the copied file had peak = off-peak = 0.155, which made every savings estimate $0. super_off_peak_rate_per_kwh is carried over from the old file and was not re-verified; the Equipment Advisor does not use it.",
+  "rates_source_url": "https://www.smud.org/Rate-Information/Residential-rates/Time-of-Day-5-8pm-Rate/Rate-details",
+  "seasons": {
+    "summer": {
+      "months": "Jun 1 - Sep 30",
+      "peak_rate_per_kwh": 0.3765,
+      "mid_peak_rate_per_kwh": 0.2139,
+      "off_peak_rate_per_kwh": 0.155
+    },
+    "non_summer": {
+      "months": "Oct 1 - May 31",
+      "peak_rate_per_kwh": 0.1776,
+      "off_peak_rate_per_kwh": 0.1285
+    }
+  },
+  "mid_peak_hours": {
+    "days": "weekdays",
+    "description": "Weekdays noon to 5 PM and 8 PM to midnight (summer only)"
+  }
+}

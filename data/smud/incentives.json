@@ -1,0 +1,490 @@
+{
+  "last_updated": "2026-07-05",
+  "last_refreshed": "2026-07-05",
+  "source": "Scraped from smud.org",
+  "source_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home",
+  "programs": [
+    {
+      "id": "hp_hvac_residential",
+      "name": "Heat Pump HVAC Rebate",
+      "category": "residential",
+      "equipment_types": [
+        "heat_pump_hvac"
+      ],
+      "fuel_types": [
+        "gas",
+        "propane",
+        "electric_old"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 125,
+      "incentive_max": 125,
+      "eligibility": "Must replace existing gas or old electric HVAC with qualifying ENERGY STAR heat pump. Equipment must not be purchased before application approval.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "Equipment specification sheet",
+        "Contractor invoice"
+      ],
+      "contractor_required": true,
+      "application_steps": [
+        "Verify eligibility online",
+        "Select participating contractor",
+        "Submit application before purchase",
+        "Complete installation",
+        "Submit final documentation"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home"
+    },
+    {
+      "id": "hp_water_heater",
+      "name": "Heat Pump Water Heater Rebate",
+      "category": "residential",
+      "equipment_types": [
+        "heat_pump_water_heater"
+      ],
+      "fuel_types": [
+        "gas",
+        "propane",
+        "electric_standard"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 125,
+      "incentive_max": 125,
+      "eligibility": "Replace gas or standard electric water heater with qualifying heat pump water heater in SMUD territory.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "Equipment specification sheet",
+        "Installation receipt"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Check program availability",
+        "Purchase qualifying equipment",
+        "Submit rebate application within 60 days of install"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home"
+    },
+    {
+      "id": "induction_cooking",
+      "name": "Induction Cooktop Rebate",
+      "category": "residential",
+      "equipment_types": [
+        "induction_cooktop"
+      ],
+      "fuel_types": [
+        "gas"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 500,
+      "incentive_max": 750,
+      "eligibility": "Replace gas cooktop or range with qualifying induction equipment.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "Purchase receipt",
+        "Photo of installed equipment"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Purchase qualifying induction equipment",
+        "Submit online application with documentation"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home"
+    },
+    {
+      "id": "energy_star_refrigerator",
+      "name": "ENERGY STAR Refrigerator Instant Rebate",
+      "category": "residential",
+      "equipment_types": [
+        "home_appliances"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 50,
+      "incentive_max": 50,
+      "eligibility": "$50 instant rebate on select ENERGY STAR refrigerators at participating retailers including RC Willey and Valley Oak Home Appliance Center.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "Purchase receipt"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Purchase a qualifying ENERGY STAR refrigerator from a participating retailer",
+        "Submit rebate application within 180 days of purchase",
+        "Allow 4–6 weeks for rebate check after SMUD receives documentation"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home/Appliance-rebates"
+    },
+    {
+      "id": "energy_star_clothes_washer",
+      "name": "ENERGY STAR Clothes Washer Instant Rebate",
+      "category": "residential",
+      "equipment_types": [
+        "home_appliances"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 100,
+      "incentive_max": 100,
+      "eligibility": "$100 instant rebate on select ENERGY STAR clothes washers at participating retailers including The Home Depot and RC Willey.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "Purchase receipt"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Purchase a qualifying ENERGY STAR clothes washer from a participating retailer",
+        "Submit rebate application within 180 days of purchase",
+        "Allow 4–6 weeks for rebate check after SMUD receives documentation"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home/Appliance-rebates"
+    },
+    {
+      "id": "home_appliance_rebates",
+      "name": "Home Appliance Rebates Overview",
+      "category": "residential",
+      "equipment_types": [
+        "home_appliances"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 50,
+      "incentive_max": 4000,
+      "eligibility": "SMUD offers rebates on energy-efficient home appliances including ENERGY STAR refrigerators, clothes washers, induction cooktops/ranges, heat pump water heaters, and smart thermostats. One rebate per appliance category per address per year.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "Purchase or installation receipt"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Review appliance rebate requirements on smud.org",
+        "Purchase qualifying equipment",
+        "Submit application within 180 days of purchase"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home/Appliance-rebates"
+    },
+    {
+      "id": "smud_charge_at_home",
+      "name": "SMUD Charge@Home",
+      "category": "residential",
+      "equipment_types": [
+        "ev_charger"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 100,
+      "incentive_max": 600,
+      "eligibility": "Rebates for EV charging equipment and installation at a SMUD-served home. Up to $100 toward a Level 2 charger, up to $200 toward a circuit sharing or energy management device, and up to $500 toward installation when using the SMUD Contractor Network.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "EV registration or lease agreement",
+        "Installation receipt or contractor invoice"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Review Charge@Home requirements on smud.org",
+        "Install qualifying charger (use SMUD Contractor Network for max rebate)",
+        "Submit application within program deadline"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/driving-electric/residential-charging"
+    },
+    {
+      "id": "clean_cars_4_all",
+      "name": "Clean Cars 4 All (Income-Qualified EV Purchase)",
+      "category": "residential",
+      "equipment_types": [
+        "ev_vehicle"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": true,
+      "conditional_without_income": true,
+      "incentive_min": 2000,
+      "incentive_max": 14000,
+      "eligibility": "Income-qualified customers may receive up to $12,000 toward a new or used EV purchase plus up to $2,000 toward home charging equipment. SMUD partners with regional Clean Cars 4 All programs — verify current income limits and availability.",
+      "required_documents": [
+        "Income verification",
+        "Proof of SMUD account",
+        "Vehicle purchase or lease documentation"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Check income eligibility with SMUD or program administrator",
+        "Apply before purchasing when required",
+        "Complete vehicle purchase and submit documentation"
+      ],
+      "deadline": "Ongoing — verify availability",
+      "official_url": "https://www.smud.org/en/driving-electric"
+    },
+    {
+      "id": "ev_advisor_resources",
+      "name": "SMUD EV Advisor & EV Tool",
+      "category": "residential",
+      "equipment_types": [
+        "ev_vehicle"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter",
+        "landlord",
+        "business"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 0,
+      "incentive_max": 0,
+      "eligibility": "Free help choosing an EV, comparing models, and finding rebates. Contact SMUD EV Advisors at 1-833-243-4236 (Mon–Fri 7 AM–7 PM) or EVSupport@smud.org. Use the SMUD EV Tool to browse vehicles and incentives.",
+      "required_documents": [],
+      "contractor_required": false,
+      "application_steps": [
+        "Visit smud.org/driving-electric",
+        "Use the EV Tool to compare models and rebates",
+        "Call or email EV Advisors for personalized guidance"
+      ],
+      "deadline": "Ongoing",
+      "official_url": "https://www.smud.org/en/driving-electric"
+    },
+    {
+      "id": "income_qualified_weatherization",
+      "name": "Income-Qualified Weatherization",
+      "category": "residential",
+      "equipment_types": [
+        "insulation",
+        "weatherization",
+        "heat_pump_hvac",
+        "heat_pump_water_heater"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": true,
+      "incentive_min": 1000,
+      "incentive_max": 8000,
+      "eligibility": "Household income at or below program limits. Covers insulation, air sealing, and qualifying electrification upgrades.",
+      "required_documents": [
+        "Income verification",
+        "Proof of SMUD account",
+        "Property authorization if renting"
+      ],
+      "contractor_required": true,
+      "application_steps": [
+        "Complete income qualification",
+        "Schedule home energy assessment",
+        "Approve work scope",
+        "Complete upgrades"
+      ],
+      "deadline": "Ongoing",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home"
+    },
+    {
+      "id": "smart_thermostat",
+      "name": "Smart Thermostat Rebate",
+      "category": "residential",
+      "equipment_types": [
+        "smart_thermostat"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "homeowner",
+        "renter",
+        "landlord"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 50,
+      "incentive_max": 50,
+      "eligibility": "Purchase and install qualifying smart thermostat connected to SMUD account.",
+      "required_documents": [
+        "Proof of SMUD account",
+        "Purchase receipt"
+      ],
+      "contractor_required": false,
+      "application_steps": [
+        "Purchase qualifying thermostat",
+        "Connect to SMUD",
+        "Submit rebate application"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home"
+    },
+    {
+      "id": "commercial_hvac",
+      "name": "Commercial HVAC Upgrade Incentive",
+      "category": "commercial",
+      "equipment_types": [
+        "commercial_hvac"
+      ],
+      "fuel_types": [
+        "gas",
+        "electric_old"
+      ],
+      "applicant_types": [
+        "business"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 125,
+      "incentive_max": 125,
+      "eligibility": "Commercial building HVAC upgrade to high-efficiency or heat pump system. Custom calculation based on savings.",
+      "required_documents": [
+        "Business SMUD account",
+        "Engineering analysis",
+        "Equipment specifications",
+        "Installation invoice"
+      ],
+      "contractor_required": true,
+      "application_steps": [
+        "Pre-approval application",
+        "Energy analysis review",
+        "Install equipment",
+        "Submit verification"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/Rebates-and-Savings-Tips/Rebates-for-My-Home"
+    },
+    {
+      "id": "commercial_refrigeration",
+      "name": "Commercial Refrigeration Rebate",
+      "category": "commercial",
+      "equipment_types": [
+        "commercial_refrigeration"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "business"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 1000,
+      "incentive_max": 10000,
+      "eligibility": "Upgrade commercial refrigeration to ENERGY STAR or better equipment.",
+      "required_documents": [
+        "Business SMUD account",
+        "Equipment specifications",
+        "Installation receipt"
+      ],
+      "contractor_required": true,
+      "application_steps": [
+        "Submit pre-application",
+        "Receive approval",
+        "Install equipment",
+        "Submit final docs"
+      ],
+      "deadline": "2026-12-31",
+      "official_url": "https://www.smud.org/en/business-solutions/energy-efficiency-for-business"
+    },
+    {
+      "id": "commercial_ev_charging",
+      "name": "Commercial EV Charging Incentive",
+      "category": "commercial",
+      "equipment_types": [
+        "commercial_ev_charging"
+      ],
+      "fuel_types": [
+        "any"
+      ],
+      "applicant_types": [
+        "business"
+      ],
+      "requires_smud_territory": true,
+      "income_qualified": false,
+      "incentive_min": 2500,
+      "incentive_max": 60000,
+      "eligibility": "Business customers can receive $2,500 to $60,000 per charging handle depending on charger type and whether the site qualifies as an equity location.",
+      "required_documents": [
+        "Business SMUD account",
+        "Site plan",
+        "Equipment specifications",
+        "Installation invoice"
+      ],
+      "contractor_required": true,
+      "application_steps": [
+        "Submit pre-application to SMUD",
+        "Receive approval before purchase",
+        "Install qualifying chargers",
+        "Submit final documentation"
+      ],
+      "deadline": "Ongoing — verify availability",
+      "official_url": "https://www.smud.org/en/driving-electric/business-charging"
+    }
+  ],
+  "ev_resources": {
+    "advisor_phone": "1-833-243-4236",
+    "advisor_hours": "Monday–Friday, 7 AM–7 PM",
+    "advisor_email": "EVSupport@smud.org",
+    "ev_tool_url": "https://www.smud.org/en/driving-electric",
+    "search_url": "https://www.smud.org/SearchResults"
+  }
+}

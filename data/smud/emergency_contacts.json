@@ -1,0 +1,38 @@
+{
+  "last_updated": "2026-07-05",
+  "emergency_phone": "911",
+  "smud_emergency_phone": "1-888-742-7683",
+  "smud_outage_phone": "1-888-456-7683",
+  "smud_emergency_url": "https://www.smud.org/en/customer-support/outages",
+  "safety_instructions": {
+    "downed_line": [
+      "Stay at least 35 feet away from the downed line and anything touching it.",
+      "Do NOT touch the line, pole, or any objects near it.",
+      "Assume all downed lines are energized and deadly.",
+      "Call 911 immediately, then call SMUD's emergency line.",
+      "Warn others to stay away from the area.",
+      "Do NOT attempt to move the line or drive over it."
+    ],
+    "tree_on_line": [
+      "Stay at least 35 feet away from the tree and power line.",
+      "Do NOT attempt to remove the tree or branches.",
+      "Call 911 if there is immediate danger, then call SMUD.",
+      "Keep others away from the area."
+    ],
+    "exposed_line": [
+      "Stay at least 35 feet away.",
+      "Do NOT touch or approach the exposed line.",
+      "Call 911 immediately, then call SMUD's emergency line.",
+      "Keep children and pets away from the area."
+    ]
+  },
+  "last_refreshed": "2026-07-05",
+  "source": "Scraped from smud.org",
+  "source_urls": [
+    "https://www.smud.org/Customer-Support/Report-a-dark-street-light",
+    "https://www.smud.org/Customer-Support/Outages"
+  ],
+  "streetlight_hazardous_phone_business": "1-877-622-7683",
+  "streetlight_hazardous_phone_after_hours": "1-888-456-7683",
+  "smud_streetlight_url": "https://www.smud.org/Customer-Support/Report-a-dark-street-light"
+}

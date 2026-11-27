@@ -1,0 +1,47 @@
+{
+  "last_updated": "2026-07-05",
+  "last_refreshed": "2026-07-05",
+  "source": "Scraped from smud.org",
+  "source_url": "https://www.smud.org/Customer-Support/Report-a-dark-street-light",
+  "forms": {
+    "streetlight_out": {
+      "title": "Report a dark street light",
+      "official_url": "https://www.smud.org/Customer-Support/Report-a-dark-street-light",
+      "hazardous_note": "Damaged pole or broken support arm — call immediately. Business hours: 1-877-622-7683. After hours: 1-888-456-7683.",
+      "required_fields": [
+        "reporter_name",
+        "contact_phone",
+        "service_address",
+        "issue_type"
+      ],
+      "recommended_fields": [
+        "cross_street",
+        "pole_or_streetlight_number",
+        "streetlight_condition",
+        "contact_email",
+        "description"
+      ],
+      "streetlight_conditions": [
+        "completely_out",
+        "flickering",
+        "always_on"
+      ]
+    },
+    "power_outage": {
+      "title": "Report a power outage",
+      "official_url": "https://www.smud.org/Customer-Support/Outages",
+      "required_fields": [
+        "reporter_name",
+        "contact_phone",
+        "service_address",
+        "issue_type"
+      ],
+      "recommended_fields": [
+        "description",
+        "contact_email",
+        "observed_date",
+        "observed_time"
+      ]
+    }
+  }
+}

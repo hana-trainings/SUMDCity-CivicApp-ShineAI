@@ -9,6 +9,7 @@ Tests never reach the network: they monkeypatch `_create_completion`.
 """
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -114,16 +115,44 @@ def chat_turn(
     )
 
 
-def complete_text(system_prompt: str, user_prompt: str, *, temperature: float = 0.3) -> str:
-    """Plain-text answer (e.g. explaining search results). Raises LLMError on failure."""
+# Phrases that promise an outcome only SMUD can decide (source 6.4: eligibility is always
+# PRELIMINARY). Prompts already forbid them; this check enforces it in Python (NFR-LLM-02).
+APPROVAL_CLAIMS = re.compile(
+    r"\b(?:you(?:'re| are| have been)? (?:approved|guaranteed)|you (?:will|'ll) (?:get|receive)"
+    r"|you qualify|you(?:'re| are) eligible|guaranteed)\b",
+    re.IGNORECASE,
+)
+
+
+def makes_approval_claim(text: str) -> bool:
+    """True if the text promises approval, eligibility or a payment."""
+    return bool(APPROVAL_CLAIMS.search(text or ""))
+
+
+def complete_text(
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    temperature: float = 0.3,
+    forbid_claims: bool = False,
+) -> str:
+    """Plain-text answer (e.g. explaining search results). Raises LLMError on failure.
+
+    forbid_claims=True: a reply that promises approval or eligibility counts as a failure,
+    so the caller shows its rule-based text instead.
+    """
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
     ]
     try:
-        return _create_completion(messages, json_mode=False, temperature=temperature).strip()
+        text = _create_completion(messages, json_mode=False, temperature=temperature).strip()
     except LLMError:
         raise
     except Exception as error:
         logger.warning("OpenAI call failed: %s", type(error).__name__)
         raise LLMError("OpenAI call failed") from error
+    if forbid_claims and makes_approval_claim(text):
+        logger.info("Assistant reply dropped: it promised approval or eligibility")
+        raise LLMError("Reply made an approval claim")
+    return text

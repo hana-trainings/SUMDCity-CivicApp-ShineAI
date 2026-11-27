@@ -109,7 +109,7 @@ def explain_hits(query: str, hits: list[SearchHit]) -> str:
         {"search": query, "hits": [{"title": h.title, "snippet": h.snippet} for h in hits]}
     )
     try:
-        reply = llm.complete_text(EXPLAIN_PROMPT, payload)
+        reply = llm.complete_text(EXPLAIN_PROMPT, payload, forbid_claims=True)
     except llm.LLMError:
         return template
     return escape_dollars(reply) if reply else template

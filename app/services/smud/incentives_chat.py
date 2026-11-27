@@ -250,7 +250,7 @@ def _explain(matches: list[IncentiveMatch], query: IncentiveQuery) -> str:
             f"Customer: {query.applicant_type.value}, project: {query.equipment_type.value}.\n"
             f"Programs (best first): {_programs_json([m.model_dump() for m in matches])}"
         )
-        reply = llm.complete_text(EXPLAIN_PROMPT, prompt)
+        reply = llm.complete_text(EXPLAIN_PROMPT, prompt, forbid_claims=True)
     except llm.LLMError:
         return template
     return escape_dollars(reply) if reply else template
@@ -268,7 +268,9 @@ def _answer_followup(state: ChatState, text: str) -> None:
     if llm.is_configured():
         try:
             reply = llm.complete_text(
-                FOLLOWUP_PROMPT, f"Programs: {_programs_json(matches)}\nQuestion: {text}"
+                FOLLOWUP_PROMPT,
+                f"Programs: {_programs_json(matches)}\nQuestion: {text}",
+                forbid_claims=True,
             )
             answer = escape_dollars(reply) if reply else answer
         except llm.LLMError:

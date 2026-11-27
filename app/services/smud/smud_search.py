@@ -18,7 +18,7 @@ This module is plain Python (no Streamlit), so tests can run it with a fake HTTP
 """
 
 import time
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
@@ -61,18 +61,28 @@ def search_results_url(query: str) -> str:
 
 
 def _absolute_url(href: str) -> str | None:
-    """Turn a result link into a full https URL. Anything odd (javascript:, mailto:) is dropped."""
+    """Turn a result link into a full https URL on smud.org.
+
+    Anything else (other websites, javascript:, mailto:) is dropped: we only send people
+    to SMUD's own pages, even if the search index ever returns an outside link.
+    """
     href = href.strip()
-    if href.startswith(("https://", "http://")):
-        return href
-    if href.startswith("/"):
+    if href.startswith("/") and not href.startswith("//"):
         return SITE_ROOT + href
+    host = urlparse(href).hostname or ""
+    is_smud_host = host == "smud.org" or host.endswith(".smud.org")
+    if href.startswith(("https://", "http://")) and is_smud_host:
+        return "https://" + href.split("://", 1)[1]
     return None
 
 
+# smud.org titles sometimes contain invisible zero-width characters; remove them.
+_INVISIBLE = dict.fromkeys(map(ord, "​‌‍﻿"), None)
+
+
 def _clean(text: str) -> str:
-    """Collapse the line breaks and indentation inside the HTML into single spaces."""
-    return " ".join(text.split())
+    """Remove invisible characters and collapse line breaks/indentation into single spaces."""
+    return " ".join(text.translate(_INVISIBLE).split())
 
 
 def parse_hits(html: str, max_hits: int = MAX_HITS) -> list[SearchHit]:

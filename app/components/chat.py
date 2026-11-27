@@ -18,6 +18,7 @@ and a Start over button. When state.status == "emergency" the input and chips ar
 (source 6.3.1): only the emergency content and Start over remain.
 """
 
+import traceback
 from collections.abc import Callable
 from typing import Any
 
@@ -58,7 +59,10 @@ def send(state: ChatState, shown_text: str, respond: RespondFn, value: str | Non
         with st.spinner("Thinking..."):
             respond(state, value if value is not None else shown_text)
     except Exception as error:  # keep the chat alive; details go to the terminal only
-        logger.exception("Chat handler failed: %s", type(error).__name__)
+        # Log WHERE it failed (file and line) but not the error message: messages such as
+        # pydantic validation errors can contain the user's name, phone or address (NFR-PRIV-04).
+        where = "".join(traceback.format_tb(error.__traceback__, limit=-3))
+        logger.error("Chat handler failed: %s\n%s", type(error).__name__, where)
         state.add_assistant(ERROR_REPLY)
 
 

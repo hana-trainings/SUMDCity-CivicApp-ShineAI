@@ -22,8 +22,10 @@ The City site rejects scripts. The tool **must respect that**:
   If the answer is 403, 429 or a bot-check page, it **stops trying that page**.
 - It **never** works around the block: no fake browser User-Agent, no headless browser, no proxies, no cookies copied
   from a browser, no CAPTCHA services, no retries in a loop.
-- Instead it uses **saved copies**: the trainer opens each page in a normal browser and saves it
-  (HTML: "Save page as… Web page, HTML only"; PDF: download) into `scripts/city_sources/permits/` using the file names in §4.
+- Instead it uses **saved copies**: the trainer opens each page in a normal browser and saves it into
+  `scripts/city_sources/permits/` using the file names in §4. Web pages are saved as **PDF with Print → Save as PDF**
+  (the City's HTML pages don't save cleanly; tried 2026-11-27); an `.html` copy is used only if no `.pdf` exists.
+  PDF documents are just downloaded.
   The tool prints exactly which pages to save and where.
 - Saved copies are git-ignored (they are City documents; we keep only the facts we extract).
 - If the City later publishes a feed, allows automated access or the tool learns `robots.txt` allows it, the live path
@@ -48,9 +50,9 @@ uncommitted changes, so every refresh can be reviewed with `git diff` and undone
 | Source page | Saved file name | Fields it may update in `permits.json` |
 |---|---|---|
 | "Do I Need a Permit?" chart (PDF), Building and Safety | `do-i-need-a-permit.pdf` | Per project: `permit_required` (`yes`/`no`/`depends`), `exempt_when` |
-| Forms and Resources page | `forms-and-resources.html` | Per project: `forms` (name + URL), `permit_type` |
-| Building and Safety page | `building-and-safety.html` | Shared: Rancho Cordova Online link, how-to-apply text |
-| Permit Services contact (Building and Safety / Contact Us) | `contact-us.html` | `city_contacts.json` → `permit_services` phone, email, address (by label) |
+| Forms and Resources page | `forms-and-resources.pdf` | Per project: `forms` (name + URL), `permit_type` |
+| Building and Safety page | `building-and-safety.pdf` | Shared: Rancho Cordova Online link, how-to-apply text |
+| Permit Services contact (Building and Safety / Contact Us) | `contact-us.pdf` | `city_contacts.json` → `permit_services` phone, email, address (by label) |
 | Link check: every URL in `data/city/*.json` | — | Nothing changes; broken links are reported |
 
 The source URLs are stored in `data/city/permits.json` → `sources` (not in Python).
@@ -80,7 +82,7 @@ projects, 911 and safety text, any key the tool does not know. A project on the 
 |---|---|
 | `permit_required` | Must be `yes`, `no` or `depends`. A change from `yes` to `no` is **always blocked** for manual review (telling someone they don't need a permit is the risky direction) |
 | `exempt_when` | Non-empty text under 200 characters; numbers (sq ft, %, feet) must appear in the source text |
-| Form and page URLs | `https://` on `cityofranchocordova.org` (or `codepublishing.com/CA/RanchoCordova` for municipal code); prefer the stable `/home/showpublisheddocument/{id}` form without the version suffix. Lookalike sites are rejected (e.g. `cityofrc.us` is Rancho **Cucamonga**, `cordovarpd.gov` is the park district) |
+| Form and page URLs | `https://` on `cityofranchocordova.org` (or `codepublishing.com/CA/RanchoCordova` for municipal code); stored exactly as published (`/home/showpublisheddocument/{id}/{version}`). A new version number for the same `{id}` is reported as "document updated". Lookalike sites are rejected (e.g. `cityofrc.us` is Rancho **Cucamonga**, `cordovarpd.gov` is the park district) |
 | Phones and emails | Phone matches `\(?\d{3}\)?[-. ]\d{3}-\d{4}`; email ends with `@cityofranchocordova.org`; found by its label |
 | Whole file | Still loads with `seed_data.load_json`, passes the `permits.json` schema test, and `python -m pytest tests/unit -q` passes |
 
@@ -90,7 +92,7 @@ projects, 911 and safety text, any key the tool does not know. A project on the 
 |---|---|
 | `scripts/refresh_city_data.py` | Command-line entry (arguments, printing, exit code) |
 | `scripts/city_refresh/fetch.py` | Polite single live request or saved file; detects blocks |
-| `scripts/city_refresh/parse_permits.py` | Pure functions: chart PDF text (via `pdfplumber`) and forms page HTML (via `beautifulsoup4`) → values |
+| `scripts/city_refresh/parse_permits.py` | Pure functions: chart PDF table (`pdfplumber` `extract_tables()` reads the two-column chart cleanly, tested 2026-11-27) and forms page text (PDF print, or HTML via `beautifulsoup4`) → values |
 | `scripts/city_refresh/parse_contacts.py` | Contact page → Permit Services phone, email, address |
 | `scripts/city_refresh/compare.py` | Current JSON + parsed values → changes; validation |
 | `scripts/city_refresh/write.py` | Merge, atomic write, `verified_on`, change log |
@@ -109,7 +111,7 @@ No Streamlit and no LLM in the tool. If SMUD-701 is built first, share small hel
 
 #### CITY-702 Parse the permit chart and forms page (5 pts)
 - AC1 From the fixture chart text, returns `permit_required` and `exempt_when` for each base project by its `chart_label` (e.g. Patio cover → `depends`, "under 120 sq ft"; Water heater → `yes`).
-- AC2 From the fixture forms page, returns form name + URL per project by `forms_label`; URLs normalized to the stable form.
+- AC2 From the fixture forms page, returns form name + URL per project by `forms_label`; works from the PDF print (link text followed by the URL in brackets) and from HTML.
 - AC3 A row that is missing or reads ambiguously returns "not found" (never a guess).
 
 #### CITY-703 Compare, validate, write and report (5 pts)

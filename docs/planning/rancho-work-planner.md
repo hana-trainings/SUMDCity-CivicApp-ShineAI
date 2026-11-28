@@ -36,7 +36,7 @@ Students can start **RanchoGrant** (needs Phase 0 only) while the trainer finish
 
 | Order | Story | Pts | Done when |
 |---|---|---|---|
-| 1 | CITY-006 City seed data v1 (all `data/city/` files; every phone, hour and URL checked in a browser) | 5 | Files load in a test; `data/README.md` has a `city/` section |
+| 1 | CITY-006 City seed data v1 (all `data/city/` files from browser-saved City pages) | 5 | **Done 2026-11-27**: 7 files, `tests/unit/test_city_seed_data.py`, `data/README.md` → `city/` with known gaps |
 | 2 | CITY-001 City navigation and Home cards | 3 | Four City pages in the sidebar (coming soon where not built) |
 | 3 | CITY-007 City disclaimers | 2 | City chat line shows on City pages |
 | 4 | CITY-002 City area check | 3 | `inside` / `maybe` / `outside` tests pass |
@@ -44,7 +44,7 @@ Students can start **RanchoGrant** (needs Phase 0 only) while the trainer finish
 | 6 | CITY-003 Photo input, image prep, vision helper | 5 | GPS removed; labels validated; `pillow` pinned |
 | 7 | CITY-004 Content check (moderation) | 3 | Flagged text and photos refused; tests mocked |
 
-**Data checklist for CITY-006** (sources in doc 04 §8, found in research on 2026-11-27, to be checked in a browser):
+**Data built for CITY-006** (2026-11-27, from pages the trainer saved in a browser; open gaps in `data/README.md` → "Known gaps"):
 
 | File | Must contain | Where to check |
 |---|---|---|
@@ -121,7 +121,7 @@ Copy into GitHub Projects or a spreadsheet. Status: To do · In progress · In r
 
 | ID | Story | Owner | Pts | Phase | Status |
 |---|---|---|---|---|---|
-| CITY-006 | City seed data v1 | Trainer | 5 | 0 | To do |
+| CITY-006 | City seed data v1 | Trainer | 5 | 0 | Done |
 | CITY-001 | City navigation and Home cards | Trainer | 3 | 0 | To do |
 | CITY-007 | City disclaimers | Trainer | 2 | 0 | To do |
 | CITY-002 | City area check | Trainer | 3 | 0 | To do |

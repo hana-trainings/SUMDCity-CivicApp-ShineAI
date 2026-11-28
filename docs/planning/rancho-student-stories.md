@@ -342,7 +342,7 @@ Tests in tests/unit/test_city_grant_data.py. Run ruff and pytest.
 
 ### CITY-403 Eligibility questions (5 pts)
 **Needs:** CITY-401, CITY-402.
-- AC1 The chat asks, one per turn with chips: organization type (Nonprofit 501(c)(3), School or PTA, Community group or club, Business, Individual), does the project benefit Rancho Cordova (Yes / Partly / No), purpose (categories from `grants.json`), rough amount (Under $500, $500–$5,000, $5,000–$25,000, Over $25,000).
+- AC1 The chat asks, one per turn with chips: organization type (Nonprofit 501(c)(3), Community group or club, Service organization, School group, Business, Individual), does the project benefit Rancho Cordova (Yes / Partly / No), purpose (CEIF `criteria` from `grants.json`), is it a one-time event free and open to the public (Yes / No), rough amount (Up to $5,000, $5,000–$10,000, Over $10,000).
 - AC2 Chip lists come from the data, not Python.
 - AC3 A one-line answer that covers several questions fills them all (simple keyword rules; no AI needed).
 - AC4 Answers are stored in `state.fields`; Start over clears them; no question asked twice.
@@ -359,8 +359,8 @@ answers in state.fields, never ask twice. Tests in tests/unit/test_city_grant_qu
 ### CITY-404 Preliminary eligibility rules (5 pts)
 **Needs:** CITY-403.
 - AC1 Pure function `check_eligibility(program, answers)` returns `likely_eligible`, `likely_not_eligible` or `check_with_staff` plus a list of plain reasons.
-- AC2 Rules come from the program data: who can apply, exclusions (e.g. religious or political advocacy, no public purpose), benefits Rancho Cordova, amount limit (CEIF new projects up to $25,000; Micro Grant smaller).
-- AC3 "Partly" benefits Rancho Cordova or "Over $25,000" → `check_with_staff`, never a hard no.
+- AC2 Rules come from the program data: `who_can_apply`, `exclusions` (e.g. political activities, no public purpose), `must_benefit_rancho_cordova`, `must_be_free_and_open`, `amount_max` (Micro Grant $10,000; CEIF has no stated maximum, so amount never makes CEIF "not eligible").
+- AC3 "Partly" benefits Rancho Cordova, or an amount above a program's `amount_max` → `check_with_staff` or a pointer to a better-fitting program, never a hard no from the amount alone.
 - AC4 Result card with badge (icon + words), reasons, and the confirm line. The AI is never asked to decide.
 - AC5 Tests: at least 6 cases covering every result.
 
@@ -401,9 +401,9 @@ and st.download_button. Facts only from grants.json. Tests in tests/unit/test_ci
 
 ### CITY-407 Deadlines and reporting card (3 pts)
 **Needs:** CITY-402.
-- AC1 Card shows cycle status: open (closes on date, "N days left"), upcoming (opens on date), closed ("The last cycle closed on Mar 13, 2026. Check the City page for the next one."), unknown.
-- AC2 Reporting after award, from the data (CEIF: outcomes and use-of-funds reports at least twice through the portal; paid invoices only; return unspent funds within 30 days).
-- AC3 "Data last updated" caption; past cycles are never shown as open.
+- AC1 Card shows cycle status: open (closes on date, "N days left"), upcoming (opens on date), closed ("The last cycle closed on Mar 13, 2026. CEIF usually opens in early February. Check the City page for the next one."), rolling (Micro Grant), unknown. CEIF also shows the earlier school/park deadline.
+- AC2 Reporting after award, from the data (CEIF: Outcomes Reports and Use of Funds Reports at least twice during the grant period, with a link to the Standard Reporting Requirements; Micro Grant: reimbursement with receipts).
+- AC3 "Data last refreshed" label with its tooltip (doc 04 §3.3); past cycles are never shown as open.
 - AC4 Tests with fixed dates for each status, including the day the cycle closes.
 
 **Prompt**
@@ -512,7 +512,7 @@ Run ruff and pytest.
 
 ### CITY-224 Big items: bulky pickup helper (3 pts)
 **Needs:** CITY-201.
-- AC1 Items like couch, mattress, fridge, TV, tires get `bin: bulky` guidance: free bulky pickup (3 per year), book first with the hauler (phone and app from data), rules (out by 6 am, not more than 24 hours early, pile limit).
+- AC1 Items like couch, mattress (bagged), appliances, barbecue, tires, carpet get `bin: bulky` guidance: free bulky pickup (3 per year), book first with the hauler (phone and app from data), rules (out by 6 AM, not more than 24 hours early, pile no bigger than 10 cubic yards, 6 feet from cars).
 - AC2 Items the pickup refuses (paint, batteries, propane, construction debris) point to the right place instead.
 - AC3 All rules come from `waste_guide.json` (add a `bulky_pickup` block with `source_url`).
 - AC4 Tests for one accepted and one refused item.
@@ -520,7 +520,7 @@ Run ruff and pytest.
 **Prompt**
 ```text
 Read CLAUDE.md, docs/requirements/04-city-features.md section 5, and story CITY-224 in docs/planning/rancho-student-stories.md.
-Facts I copied from the hauler's bulky item flyer in my browser: [PASTE FACTS HERE]
+Facts I copied from page 10 of the hauler's 2026 Residential Guide (or its bulky item flyer) in my browser: [PASTE FACTS HERE]
 Add a bulky_pickup block and bulky items to data/city/waste_guide.json, and show the bulky guidance card. Ask me before adding a
 new bin value to the models. Tests in tests/unit/test_city_waste_bulky.py. Run ruff and pytest.
 ```
@@ -549,18 +549,18 @@ Feature rules: doc 04 §4. Data: `data/city/fix_categories.json` and `data/city/
 
 ### CITY-121 Streetlight and traffic signal (3 pts)
 **Needs:** base RanchoFix (CITY-101 to 106).
-- AC1 New category `streetlight`: the assistant explains SMUD maintains many streetlights and offers a link button to the app's SMUD **Report an issue** page (and the City Public Works phone for City-owned lights).
+- AC1 New category `streetlight` handled by **City Public Works**: the assistant asks for the 5-digit number on the pole (Skip allowed) or the nearest address and cross street, as the City's Public Works page asks. If the user mentions a downed or sparking wire, the safety gate takes over and points to SMUD (power lines are SMUD's).
 - AC2 New category `traffic_signal` (Public Works). "Signal is dark or flashing at a busy intersection" triggers the safety panel (911 + Public Works 24-hour line) through `fix_safety.json`.
 - AC3 Both have `ai_hint` text so photos can be classified.
-- AC4 Tests: streetlight hand-off, signal emergency, normal signal report.
+- AC4 Tests: streetlight with and without a pole number, signal emergency, normal signal report.
 
 **Prompt**
 ```text
 Read CLAUDE.md, docs/requirements/04-city-features.md sections 4.2, 4.3 and Q8, and story CITY-121 in
 docs/planning/rancho-student-stories.md. Plan first.
-Add streetlight and traffic_signal to data/city/fix_categories.json and the signal safety words to data/city/fix_safety.json.
-The streetlight category must hand off to the SMUD Report an issue page (use the route in app/config/routes.py; ask me before
-changing shared code). Tests in tests/unit/test_city_fix_categories.py. Run ruff and pytest.
+Add streetlight (City Public Works, optional 5-digit pole number question) and traffic_signal to data/city/fix_categories.json,
+and the signal safety words to data/city/fix_safety.json. Ask me before changing shared code.
+Tests in tests/unit/test_city_fix_categories.py. Run ruff and pytest.
 ```
 
 ### CITY-122 Neighborhood problems: abandoned vehicle, overgrown yard, carts left out (3 pts)

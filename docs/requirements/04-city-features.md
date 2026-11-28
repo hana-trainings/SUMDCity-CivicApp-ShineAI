@@ -72,6 +72,7 @@ No sign-in. No database (decision D6 in doc 00).
 - The user can always **correct the AI** with chips ("That's not right" → choose from the list).
 - Typing instead of a photo always works.
 - System prompts keep the assistant on its tool's topic, friendly and suitable for all ages (NFR-LLM-05).
+- **Data freshness (decision 2026-11-27):** every City page shows "Data last refreshed: <date>" under the page header with a tooltip (`help=`): "This information was copied from official City pages on <date>. It may have changed since then. Check the official page or call the City before you rely on it." The date is the file's `last_updated`. We don't chase future grant cycle dates; this label makes clear the data may not be the latest.
 
 ### 3.4 Disclaimers (City)
 
@@ -109,7 +110,7 @@ Doc 02 §9.3 is extended:
 - AC2 `.gitignore` ignores `data/submitted_cases/city_*.json`.
 - AC3 Receipt component `city_receipt(id, lines)` shows the §3.4 receipt disclaimer.
 
-#### CITY-006 City seed data v1 (5 pts)
+#### CITY-006 City seed data v1 (5 pts) — done 2026-11-27
 - AC1 `data/city/` holds `city_area.json`, `city_contacts.json`, `fix_categories.json`, `fix_safety.json`, `waste_guide.json`, `grants.json` and the `permits.json` skeleton (8 base projects, hand-written fields filled; official fields filled by the first refresh run, doc 06).
 - AC2 Every phone, hour and URL was checked in a browser; each entry has `source_url` and `verified_on`.
 - AC3 `data/README.md` has a `city/` section (inventory, sources, change log); a unit test loads every City file through `load_json`.
@@ -136,8 +137,8 @@ Photo (or text) ─► content check ─► safety gate ─► AI: category + de
 |---|---|---|---|
 | `pothole` | Pothole or road damage | Public Works | |
 | `sidewalk` | Damaged sidewalk or curb | Public Works | Trip hazards: suggest a cone or marker is the City's job, never the resident's |
-| `graffiti` | Graffiti | Public Works (graffiti line 916-851-8710) | Never ask the user to remove it |
-| `illegal_dumping` | Illegal dumping | Neighborhood Services (Code Enforcement) | Department **to verify** (Q4). Never ask the user to touch dumped items |
+| `graffiti` | Graffiti | Public Works (916-851-8710) | Graffiti on public property is reported through Rancho Cordova Connect. Never ask the user to remove it |
+| `illegal_dumping` | Illegal dumping | Neighborhood Services (Code Enforcement) | Department **not confirmed** (Q4): the receipt says "City staff will confirm the department". Never ask the user to touch dumped items |
 | `other` | Something else | City Hall general line | Saved with "department to be decided by City staff" |
 
 Each category in the file has: `id`, `label`, `department`, `department_phone`, `ai_hint` (what it looks like, for the vision
@@ -201,7 +202,7 @@ Sacramento County household hazardous waste pages.
 |---|---|---|
 | `recycling` | Recycling (blue cart) | Empty, clean, dry and loose (not bagged); every other week |
 | `organics` | Organics (green cart) | Food scraps, food-soiled paper, yard waste; weekly |
-| `garbage` | Garbage (brown or black cart) | What is left that is not hazardous or electronic; weekly |
+| `garbage` | Trash cart (color not named in the 2026 guide) | What is left that is not hazardous or electronic; weekly |
 | `ewaste` | Electronic waste | Never in a cart (illegal). Free bulky item pickup (3 per year, book first) or a drop-off site |
 | `hazardous` | Hazardous waste | Never in a cart. Drop-off sites (NARS, Kiefer Landfill) or the free curbside programs for batteries and motor oil; sharps by appointment |
 
@@ -285,8 +286,9 @@ Built by students (CITY-401 to CITY-410). The trainer provides `data/city/grants
 3. **Requirements and checklist:** documents and steps from the data (for CEIF: apply online in Submittable, project budget PDF
    showing CEIF use and any matching funds), downloadable.
 4. **Deadlines and reporting:** cycle dates from the data with days left; if the stored cycle has passed: "The last cycle closed on
-   … Check the City page for the next one." After-award reporting rules (for CEIF: outcomes report and use-of-funds report at least
-   twice, through the portal, paid invoices only, unspent funds returned within 30 days).
+   … CEIF usually opens in early February. Check the City page for the next one." Plus the "Data last refreshed" tooltip (§3.3).
+   After-award reporting (for CEIF: narrative Outcomes Reports and financial Use of Funds Reports at least twice during the grant
+   period; details in the Standard Reporting Requirements document).
 5. **Draft proposal:** an outline and draft text from the user's answers, grounded in the program's categories, labeled
    "Draft, review before submitting", downloadable as Markdown.
 
@@ -294,9 +296,15 @@ Built by students (CITY-401 to CITY-410). The trainer provides `data/city/grants
 
 Per program: `id`, `name`, `summary`, `who_can_apply`, `exclusions`, `categories`, `amount_max` and notes, `cycle`
 (`opens`, `closes`, `status_note`), `apply_how`, `portal_url`, `documents`, `reporting`, `contact`, `source_url`, `verified_on`.
-Programs: **CEIF** (main), **Community Micro Grant**, **CDBG public services** (Housing; for programs mainly serving low- and
-moderate-income residents). Values from research on 2026-11-27 are **last known** values; cycle dates (CEIF FY26/27 ran
-Feb 9 – Mar 13, 2026) are already past and must show as past (Q6).
+Programs (from the City pages saved on 2026-11-27):
+
+| Program | Who | Amount | Cycle | Apply |
+|---|---|---|---|---|
+| **CEIF** | Individuals, organizations, businesses, community partners | No maximum stated | FY 2026/27: Feb 9 – Mar 13, 2026 (school or park sites: Mar 6); opens each February | Online (Submittable) |
+| **Community Micro Grant** | 501(c)(3)s, Rancho Cordova community groups, service organizations | Two $5,000 or one $10,000 per fiscal year, reimbursable | Rolling; reviewed within 30 days | Email application + 3 letters of support |
+| **CDBG** | Organizations with HUD-eligible programs or projects | City received $675,050 in 2026 | Yearly (2027 application open) | Download application |
+
+Past cycles must show as closed.
 
 ---
 
@@ -338,12 +346,12 @@ Until a student feature is built its page shows the coming-soon panel (doc 02 S7
 
 | # | Question | Default if not answered |
 |---|---|---|
-| Q4 | Which department handles illegal dumping reports (Public Works or Code Enforcement)? | Code Enforcement (Neighborhood Services), marked "to verify" in the data |
+| Q4 | Which department handles illegal dumping reports (Public Works or Code Enforcement)? | **Still unknown** (trainer not sure). Code Enforcement in the data with `department_to_verify: true`; receipt says City staff will confirm |
 | Q5 | Exact City limits by ZIP (95655, 95827, 95830 are shared with the County or the City of Sacramento) | "May be outside City limits" message for those ZIPs |
-| Q6 | Next CEIF cycle dates (FY27/28) | Show FY26/27 as past and link to the CEIF page |
+| Q6 | Next CEIF cycle dates (FY27/28) | **Decided:** don't track them. Show FY26/27 as closed, say it usually opens in early February, and show the "Data last refreshed" tooltip |
 | Q7 | Can residents of the City use the County NARS household hazardous waste site? (The hauler's guide implies yes) | List it with "check eligibility with the site" |
-| Q8 | Should streetlights in RanchoFix hand off to the SMUD Report an issue page (SMUD maintains many streetlights)? | Yes, in student story CITY-121 |
+| Q8 | Who fixes streetlights in the City? | **Answered:** City Public Works (poles have a 5-digit number; report through Rancho Cordova Connect). Only downed power lines go to SMUD |
 | Q9 | Does the City allow automated access to its website for the refresh tool? | No; refresh uses pages saved in a browser (doc 06) |
+| Q10 | Is there a public API for this data? | **Answered:** no API for permits, grants or waste rules (web pages and PDFs only). Sacramento County GIS publishes a public City Boundaries layer that could replace the ZIP guess later (needs address-to-coordinates lookup; possible future story) |
 
-All phone numbers, hours and URLs found during research must be checked in a browser before they go into `data/city/`
-(story CITY-006).
+`data/city/` was built on 2026-11-27 from pages the trainer saved in a browser; remaining gaps are listed in `data/README.md` → "Known gaps".

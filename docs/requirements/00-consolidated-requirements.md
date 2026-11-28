@@ -16,6 +16,7 @@
 | [02 - UI / UX Requirements](02-ui-ux-requirements.md) | **Common to all features (SMUD and City):** visual design, design tokens, components, chat design, screens, accessibility |
 | [03 - Non-Functional Requirements](03-non-functional-requirements.md) | Secrets, safety, privacy, LLM rules, performance, testing, deployment |
 | [04 - Rancho Cordova City Features](04-city-features-placeholder.md) | **Placeholder.** City requirements will be supplied by the trainer |
+| [05 - SMUD Data Refresh Tool](05-smud-data-refresh-tool.md) | **Planned (SMUD-701).** Trainer tool that safely refreshes `data/smud/` from smud.org: preview first, validation, change log |
 | [source/](source/smud-streamlit-rebuild-requirements.md) | Original SMUD specification, copied unchanged |
 
 ---
@@ -52,6 +53,7 @@ There are **no user accounts** (source §1, §13).
 | 5 | Incentive Finder: live search only | SMUD | SMUD-501 | §6.5 |
 | 6 | Equipment Advisor (time-of-use savings) | SMUD | SMUD-601 | §6.6 |
 | 7 | City features | City | CITY-xxx (reserved) | Doc 04, to come |
+| 8 | Data refresh tool (trainer command line, not in the app) | SMUD data | SMUD-701 (planned) | §8.2, doc 05 |
 
 ## 4. UI/UX summary (doc 02)
 
@@ -127,7 +129,7 @@ Source acceptance criteria that mention `streamlit run Home.py` are met by `stre
 
 ## 8. Scope
 
-**In scope:** everything in section 3 except City (row 7), seed data, offline unit tests, local run and Streamlit Community Cloud.
+**In scope:** everything in section 3 except City (row 7) and the data refresh tool (row 8, specified but built later), seed data, offline unit tests, local run and Streamlit Community Cloud.
 
 **Out of scope (source §13):** Carbon Calculator; real SMUD OMS or form submission; user accounts; Green Button; weather API; neighbor-level data; FastAPI/Jinja UI; CCA bill comparison UI; production eligibility decisions.
 
@@ -136,7 +138,7 @@ Source acceptance criteria that mention `streamlit run Home.py` are met by `stre
 | # | Question | Default if not answered |
 |---|---|---|
 | Q1 | Is "Rancho CITY" the **City of Rancho Cordova**? | Yes; doc 04 uses that name |
-| Q2 | Will City features need a database (Supabase) or sign-in? | Unknown until doc 04 is filled; keep the Supabase client file but don't require its keys |
+| Q2 | Will City features need a database (Supabase) or sign-in? | Unknown until doc 04 is filled; if yes, restore `app/services/supabase_client.py` from the first commit (decision D2) |
 | Q3 | Which stories does the trainer build, and which go to students? | Trainer builds all CORE stories plus SMUD-101, SMUD-201, SMUD-203, SMUD-301, SMUD-302, SMUD-303 and SMUD-305 as the worked examples; the rest become student stories (record the split in `docs/planning/`) |
 | Q4 | Brand name shown in the app? | "Civic App" for the shell, "SMUD Assistant" as the SMUD section's assistant name (source §6.1). No official SMUD or City logos (doc 03 NFR-BRAND-01) |
 | Q5 | Is the folder name `SUMDCity` intentional (vs `SMUDCity`)? | Keep as is |
@@ -149,7 +151,8 @@ Source acceptance criteria that mention `streamlit run Home.py` are met by `stre
 4. SMUD-201 to SMUD-203 Bill Comparison.
 5. SMUD-601 Equipment Advisor.
 6. SMUD-401, SMUD-402, SMUD-501 incentives.
-7. City features once doc 04 is complete.
+7. SMUD-701 data refresh tool (doc 05), before the data gets older than one rate season.
+8. City features once doc 04 is complete.
 
 The safety gate comes before any issue intake so it can never be skipped.
 
@@ -164,3 +167,4 @@ The safety gate comes before any issue intake so it can never be skipped.
 | Incentives | SMUD-401, 402, 501 | S4, S5 | NFR-EXT-01 to 03, NFR-LLM-03 | Incentives |
 | Equipment Advisor | SMUD-601 | S6 | NFR-DATA-01 | Equipment |
 | City | CITY-xxx | S7 | All | Doc 04 |
+| Data refresh tool | SMUD-701 (doc 05) | — (command line) | NFR-DATA-01, 04, 05, NFR-EXT-01 | §8.2 |

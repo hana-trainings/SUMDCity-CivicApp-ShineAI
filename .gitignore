@@ -15,6 +15,9 @@ env/
 # Demo case files written at runtime (contain names and phone numbers)
 data/submitted_cases/case_*.json
 
+# Reports written by trainer scripts
+scripts/output/
+
 # Testing / tooling
 .pytest_cache/
 .coverage

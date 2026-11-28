@@ -56,6 +56,7 @@ Priority: **Must** = required for done · **Should** = expected unless agreed ot
 | NFR-DATA-01 | Rates, benchmarks, incentives, territory, contacts, emergency keywords, schemas and URLs come from JSON in `data/smud/` (City: `data/city/`). No amounts, rates or safety keywords hard-coded in Python (source §2 non-goals). Inventory and change log: `data/README.md`. | Must |
 | NFR-DATA-02 | Seed files are loaded through `app/services/seed_data.py` with `functools.lru_cache`; the `metadata.json` vintage is shown as "Data last updated". | Should |
 | NFR-DATA-04 | Any change to a seed file updates its `last_updated` and adds a row to the change table in `data/README.md`. | Should |
+| NFR-DATA-05 | Data refreshed from smud.org is never written without a human-reviewed preview and the validation rules in doc 05 §6 (rates ordered peak > off-peak, phones by label, smud.org links only). Refreshing is a trainer command-line task, never an app feature. | Must |
 | NFR-DATA-03 | Case files are valid JSON, one file per case, named `case_<case_id>.json`, written to `CASES_DIR` or `data/submitted_cases/`. | Must |
 
 ## 6. External services (NFR-EXT)

@@ -197,6 +197,16 @@ Story ID prefixes: **CORE** = shared foundation used by SMUD and City · **SMUD*
 
 ---
 
+## Epic E7 - Data maintenance (source §8.2) — planned
+
+### SMUD-701 Data refresh tool (trainer only)
+**As the** trainer **I want** one command that checks smud.org and shows what changed in our SMUD data **so that** rates, rebates, phones and links stay current without breaking the app.
+- Full requirements, validation rules and acceptance criteria: [05 - SMUD Data Refresh Tool](05-smud-data-refresh-tool.md).
+- Key points: command line only (never an app button); preview by default, writes only with `--apply`; label-anchored parsing (the old scraper read "Off-Peak" as the peak rate); validation blocks bad rates and phones; never deletes keys or invents programs; offline tests from saved pages.
+- Status: **specified, build later.**
+
+---
+
 ## Demo conversation starters (manual QA, source §12)
 
 | Module | Starter |

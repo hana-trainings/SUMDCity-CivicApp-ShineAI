@@ -52,6 +52,14 @@ Most values were scraped from smud.org on 2026-07-05. ZIP averages are illustrat
 
 ## Updating data
 
-1. Change the JSON, keep the same keys.
-2. Update `last_updated` in that file and add a row to "Changes" above.
-3. Run `python -m pytest tests/unit -q`.
+A refresh tool is **planned** (story SMUD-701, `docs/requirements/05-smud-data-refresh-tool.md`):
+`python scripts/refresh_smud_data.py` will preview changes from smud.org and write them only with
+`--apply`. Do **not** reuse the previous cohort's scraper: it saved the off-peak price as the peak
+price and overwrites files without review.
+
+Until the tool exists, update by hand:
+
+1. Check the source page listed in the file (`source_url`) or in `metadata.json` → `urls`.
+2. Change the JSON, keep the same keys.
+3. Update `last_updated` in that file and add a row to "Changes" above.
+4. Run `python -m pytest tests/unit -q`.

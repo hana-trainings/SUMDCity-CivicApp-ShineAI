@@ -75,6 +75,42 @@ def test_everyday_wording_still_matches(text):
 
 
 @pytest.mark.parametrize(
+    ("text", "power_line"),
+    [
+        # Found in a live check: the exact phrases missed this one.
+        ("a tree fell and is blocking the road", False),
+        ("big branch down across our street", False),
+        ("water is gushing out of a pipe near the curb", False),
+        ("the stoplight at Zinfandel is dark", False),
+        ("a truck crashed into the light pole", False),
+        ("it smells like gas by the drain", False),
+        ("a kid got hurt on the broken sidewalk", False),
+        ("a wire is hanging over the sidewalk", True),
+        ("a tree branch is touching the power line", True),
+    ],
+)
+def test_word_groups_catch_everyday_danger_wording(text, power_line, cases_dir):
+    emergency = fix_safety.check_emergency(text)
+    assert emergency is not None, text
+    assert emergency.power_line is power_line
+    assert_emergency(talk(fix_chat.start(), text), cases_dir)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "the tree roots lifted the sidewalk",  # tree, but nothing blocking a road
+        "graffiti on the traffic signal box",  # signal, but not out or dark
+        "water stain on the sound wall",  # water, but not gushing or flooding
+        "my car hit a big pothole",  # "hit" is not a crash word, so pothole reports stay normal
+        "trash bags dumped down the street",  # dumping is not an emergency
+    ],
+)
+def test_word_groups_do_not_fire_on_ordinary_reports(text):
+    assert fix_safety.check_emergency(text) is None
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "A firefighter told me about the pothole",

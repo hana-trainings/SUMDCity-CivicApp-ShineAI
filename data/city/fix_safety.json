@@ -27,6 +27,17 @@
     "injured"
   ],
   "power_line_keywords": ["power line down", "downed power line", "wires down", "sparking"],
+  "hazard_groups_note": "Word groups catch everyday wording the exact phrases miss (\"a tree fell and is blocking the road\"). A group matches when the message has at least one word from EVERY list, in any order. Same word rules as keywords (whole words, simple endings). power_line groups add the SMUD note.",
+  "hazard_groups": [
+    {"name": "wires down", "power_line": true, "all_of": [["wire", "power line", "powerline", "electric line"], ["down", "fallen", "fell", "hanging", "on the ground", "sparking", "snapped"]]},
+    {"name": "tree on a power line", "power_line": true, "all_of": [["tree", "branch", "limb"], ["power line", "powerline", "wire"]]},
+    {"name": "tree or object blocking the road", "power_line": false, "all_of": [["tree", "branch", "limb", "pole"], ["blocking", "block", "fell", "fallen", "across", "down", "in the middle"], ["road", "street", "lane", "traffic"]]},
+    {"name": "water flooding", "power_line": false, "all_of": [["water", "hydrant", "pipe"], ["gushing", "spraying", "flooding", "flooded", "pouring", "burst", "broke"]]},
+    {"name": "traffic signal not working", "power_line": false, "all_of": [["traffic light", "traffic signal", "stoplight", "stop light", "signal"], ["out", "dark", "not working", "flashing", "knocked down"]]},
+    {"name": "vehicle crash", "power_line": false, "all_of": [["car", "truck", "vehicle", "bus", "motorcycle"], ["crash", "crashed", "collision", "wreck", "flipped", "rolled over"]]},
+    {"name": "gas leak", "power_line": false, "all_of": [["gas"], ["smell", "leak", "hissing"]]},
+    {"name": "person hurt", "power_line": false, "all_of": [["someone", "somebody", "person", "people", "kid", "child", "man", "woman"], ["hurt", "injured", "bleeding", "trapped", "unconscious"]]}
+  ],
   "panel": {
     "title": "Stay safe first",
     "steps": [

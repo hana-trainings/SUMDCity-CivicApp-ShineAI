@@ -92,12 +92,31 @@ def build_emergency(keyword: str, power_line: bool = False) -> FixEmergency:
     )
 
 
+def find_hazard_group(text: str, groups: list[dict]) -> dict | None:
+    """The first word group whose every word list has a match in the text, or None.
+
+    Exact phrases miss everyday wording like "a tree fell and is blocking the road", so a
+    group only needs one word from each list, in any order (same idea as SMUD hazard_words).
+    """
+    return next(
+        (group for group in groups if all(find_keyword(text, words) for words in group["all_of"])),
+        None,
+    )
+
+
 def check_emergency(text: str) -> FixEmergency | None:
     """The safety gate: FixEmergency when the text describes danger, else None."""
     data = _safety()
+    groups = data.get("hazard_groups", [])
     # Check power-line words first, so a downed line always gets the SMUD note.
     power_keyword = find_keyword(text, data["power_line_keywords"])
     if power_keyword:
         return build_emergency(power_keyword, power_line=True)
+    power_group = find_hazard_group(text, [g for g in groups if g.get("power_line")])
+    if power_group:
+        return build_emergency(power_group["name"], power_line=True)
     keyword = find_keyword(text, data["keywords"])
-    return build_emergency(keyword) if keyword else None
+    if keyword:
+        return build_emergency(keyword)
+    group = find_hazard_group(text, [g for g in groups if not g.get("power_line")])
+    return build_emergency(group["name"]) if group else None

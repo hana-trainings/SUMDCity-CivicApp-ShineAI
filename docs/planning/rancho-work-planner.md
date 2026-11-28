@@ -122,26 +122,26 @@ Copy into GitHub Projects or a spreadsheet. Status: To do · In progress · In r
 | ID | Story | Owner | Pts | Phase | Status |
 |---|---|---|---|---|---|
 | CITY-006 | City seed data v1 | Trainer | 5 | 0 | Done |
-| CITY-001 | City navigation and Home cards | Trainer | 3 | 0 | To do |
-| CITY-007 | City disclaimers | Trainer | 2 | 0 | To do |
-| CITY-002 | City area check | Trainer | 3 | 0 | To do |
-| CITY-005 | City demo cases | Trainer | 3 | 0 | To do |
-| CITY-003 | Photo input, image prep, vision helper | Trainer | 5 | 0 | To do |
-| CITY-004 | Content check | Trainer | 3 | 0 | To do |
-| CITY-201 | Recycling helper page and typed items | Trainer | 3 | 1 | To do |
-| CITY-204 | Hazardous and safety items | Trainer | 3 | 1 | To do |
-| CITY-202 | Photo or unknown item to bin | Trainer | 5 | 1 | To do |
-| CITY-203 | Answer card with drop-off sites | Trainer | 3 | 1 | To do |
-| CITY-101 | RanchoFix page and greeting | Trainer | 3 | 1 | To do |
-| CITY-103 | RanchoFix safety gate | Trainer | 3 | 1 | To do |
-| CITY-102 | Photo to category and description | Trainer | 5 | 1 | To do |
-| CITY-104 | Location and details | Trainer | 5 | 1 | To do |
-| CITY-105 | Review and edit | Trainer | 3 | 1 | To do |
-| CITY-106 | Save and demo receipt | Trainer | 3 | 1 | To do |
-| CITY-701 | Refresh: fetch with saved-page fallback | Trainer | 3 | 2 | To do |
-| CITY-702 | Refresh: parse permit chart and forms | Trainer | 5 | 2 | To do |
-| CITY-703 | Refresh: compare, validate, write, report | Trainer | 5 | 2 | To do |
-| CITY-704 | Refresh: contacts and link check | Trainer | 3 | 2 | To do |
+| CITY-001 | City navigation and Home cards | Trainer | 3 | 0 | Done |
+| CITY-007 | City disclaimers | Trainer | 2 | 0 | Done |
+| CITY-002 | City area check | Trainer | 3 | 0 | Done |
+| CITY-005 | City demo cases | Trainer | 3 | 0 | Done |
+| CITY-003 | Photo input, image prep, vision helper | Trainer | 5 | 0 | Done |
+| CITY-004 | Content check | Trainer | 3 | 0 | Done |
+| CITY-201 | Recycling helper page and typed items | Trainer | 3 | 1 | Done |
+| CITY-204 | Hazardous and safety items | Trainer | 3 | 1 | Done |
+| CITY-202 | Photo or unknown item to bin | Trainer | 5 | 1 | Done |
+| CITY-203 | Answer card with drop-off sites | Trainer | 3 | 1 | Done |
+| CITY-101 | RanchoFix page and greeting | Trainer | 3 | 1 | Done |
+| CITY-103 | RanchoFix safety gate | Trainer | 3 | 1 | Done |
+| CITY-102 | Photo to category and description | Trainer | 5 | 1 | Done |
+| CITY-104 | Location and details | Trainer | 5 | 1 | Done |
+| CITY-105 | Review and edit | Trainer | 3 | 1 | Done |
+| CITY-106 | Save and demo receipt | Trainer | 3 | 1 | Done |
+| CITY-701 | Refresh: fetch with saved-page fallback | Trainer | 3 | 2 | Done |
+| CITY-702 | Refresh: parse permit chart and forms | Trainer | 5 | 2 | Done |
+| CITY-703 | Refresh: compare, validate, write, report | Trainer | 5 | 2 | Done |
+| CITY-704 | Refresh: contacts and link check | Trainer | 3 | 2 | Done |
 | CITY-705 | Refresh: waste guide (optional) | Trainer | 5 | 2 | To do |
 | CITY-301 – 310 | RanchoPermit (10 stories) | Team A | 34 | 3 | To do |
 | CITY-321 – 324 | More permit projects (4 stories) | Team B | 12 | 3 | To do |

@@ -42,9 +42,12 @@ def is_configured() -> bool:
 
 
 def _create_completion(
-    messages: list[dict[str, str]], *, json_mode: bool, temperature: float
+    messages: list[dict[str, Any]], *, json_mode: bool, temperature: float
 ) -> str:
-    """Make the API call and return the text. Separate so tests can replace it."""
+    """Make the API call and return the text. Separate so tests can replace it.
+
+    A message's content is usually a string; vision.py sends a list of text and image parts.
+    """
     settings = get_settings()
     if not settings.llm_configured:
         raise LLMError("OpenAI is not configured")
@@ -76,7 +79,7 @@ def _parse_json(text: str) -> dict[str, Any]:
 
 
 def chat_json(
-    system_prompt: str, messages: list[dict[str, str]], *, temperature: float = 0.2
+    system_prompt: str, messages: list[dict[str, Any]], *, temperature: float = 0.2
 ) -> dict[str, Any]:
     """Ask for a JSON object. Raises LLMError on any failure (caller falls back to rules)."""
     api_messages = [{"role": "system", "content": system_prompt}, *messages]

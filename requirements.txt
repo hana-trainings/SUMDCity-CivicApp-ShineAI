@@ -10,6 +10,7 @@ pydantic==2.14.4
 httpx==0.28.1
 pdfplumber==0.11.11
 beautifulsoup4==4.15.0
+pillow==13.0.0  # City photos (CITY-003); also a Streamlit dependency
 
 # Development tools (tests and lint)
 pytest==9.2.0

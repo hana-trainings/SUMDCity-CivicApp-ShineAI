@@ -13,17 +13,21 @@ OpenAI. Only photos need the OpenAI key.
 """
 
 import hashlib
+import re
 from uuid import uuid4
 
-from app.models.chat import ChatState, Choice
-from app.models.city_fix import FixCategory, FixEmergency
-from app.services.city import fix_categories, fix_photo, fix_safety
+from app.models.chat import ChatState, Choice, chips
+from app.models.city_fix import FixCategory, FixEmergency, FixQuestion
+from app.services import llm, moderation
+from app.services.city import city_area, fix_categories, fix_photo, fix_safety
 from app.utils.log import get_logger
 
 logger = get_logger(__name__)
 
 MODULE_KEY = "city_fix"
 MAX_TEXT = 500  # characters kept from a typed description
+MAX_SHORT_TEXT = 100  # characters kept from a short answer (details, name)
+TOPIC = "street problems"  # for the content check's polite redirect
 
 GREETING = (
     "Hi! I can help you prepare a demo request about a street problem in Rancho Cordova. "
@@ -59,6 +63,29 @@ DONE_TEXT = "Thanks! That's everything I need for now."
 YES_WORDS = {"yes", "y", "yeah", "yep", "correct", "right", "that's right", "thats right"}
 NO_WORDS = {"no", "n", "nope", "choose", "choose another", "not right", "that's not right"}
 MIN_DESCRIPTION_WORDS = 3  # shorter first messages ("hi", "pothole") are not a description
+
+LOCATION_QUESTION = (
+    "Where is it? An address or the nearest cross streets, plus the ZIP. "
+    "For example: Folsom Blvd and Sunrise Blvd, 95670?"
+)
+ZIP_QUESTION = "Thanks. What's the 5-digit ZIP code there?"
+STREET_QUESTION = "Thanks. What's the address or the nearest cross streets?"
+OUTSIDE_RETRY = (
+    "If the problem is somewhere else in Rancho Cordova, what's that address or the "
+    "nearest cross streets, plus the ZIP?"
+)
+NAME_QUESTION = (
+    "If you like, what name should go on the request, so the City could follow up? "
+    "This is optional."
+)
+CONTACT_QUESTION = "And a phone number or email, so the City could follow up? This is optional."
+CONTACT_RETRY = "I didn't catch a phone number or email. Could you check it, or tap **Skip**?"
+SKIP = "Skip"
+# Details: only "skip" skips, because "No" can be a real answer ("Is it in a traffic lane?").
+DETAIL_SKIP_WORDS = {"skip", "skip it", "skip this"}
+CONTACT_SKIP_WORDS = DETAIL_SKIP_WORDS | {"no", "no thanks", "none", "nope", "n/a"}
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.IGNORECASE)
+MIN_STREET_LETTERS = 3  # "95670" alone has no street; "Main St 95670" does
 
 
 # ---------- start and photo key ----------
@@ -130,26 +157,78 @@ def show_emergency(state: ChatState, info: FixEmergency) -> None:
 # ---------- the step engine ----------
 
 
+def _detail_steps(state: ChatState) -> list[str]:
+    category = _category(state)
+    return [f"detail:{q.id}" for q in category.questions] if category else []
+
+
 def next_step(state: ChatState) -> str:
-    """The first question that has no answer yet. Answered fields are never asked again."""
+    """The first question that has no answer yet.
+
+    Answered or skipped fields are never asked again (CITY-104 AC4).
+    """
     fields = state.fields
     if not fields.get("category"):
         return "category"
     if not fields.get("description"):
         return "description"
+    if not fields.get("location") and not fields.get("zip_code"):
+        return "location"
+    if not fields.get("zip_code"):
+        return "zip"
+    if not fields.get("location"):
+        return "street"
+    details = fields.get("details", {})
+    for step in _detail_steps(state):
+        if step.removeprefix("detail:") not in details:
+            return step
+    if "name" not in fields:
+        return "name"
+    if "contact" not in fields:
+        return "contact"
     return "done"
+
+
+def _progress(state: ChatState, step: str) -> str | None:
+    """ "Step 4 of ~8" for the caption above the chat (doc 02 section 7)."""
+    steps = ["category", "description", "location", *_detail_steps(state), "name", "contact"]
+    steps.append("review")
+    shown = "location" if step in ("zip", "street") else step
+    if shown not in steps:
+        return None
+    return f"Step {steps.index(shown) + 1} of ~{len(steps)}"
+
+
+def _question(state: ChatState, step: str) -> tuple[str, list[Choice]]:
+    """The question text and chips for one step."""
+    simple = {
+        "description": DESCRIPTION_QUESTION,
+        "location": LOCATION_QUESTION,
+        "zip": ZIP_QUESTION,
+        "street": STREET_QUESTION,
+    }
+    if step in simple:
+        return simple[step], []
+    if step == "category":
+        return CHOOSE_TEXT, category_choices()
+    if step.startswith("detail:"):
+        question = _detail_question(state, step.removeprefix("detail:"))
+        if question:
+            return f"{question.text} This is optional.", chips(*question.chips, SKIP)
+    if step == "name":
+        return NAME_QUESTION, chips(SKIP)
+    if step == "contact":
+        return CONTACT_QUESTION, chips(SKIP)
+    return DONE_TEXT, []
 
 
 def _ask_next(state: ChatState, prefix: str = "") -> None:
     """Ask the next open question (one question per turn, doc 02 section 7)."""
     step = next_step(state)
     state.step = step
-    if step == "category":
-        state.add_assistant(prefix + CHOOSE_TEXT, category_choices())
-    elif step == "description":
-        state.add_assistant(prefix + DESCRIPTION_QUESTION)
-    else:
-        state.add_assistant(prefix + DONE_TEXT)
+    state.data["progress"] = _progress(state, step)
+    text, options = _question(state, step)
+    state.add_assistant(prefix + text, options)
 
 
 def _set_category(state: ChatState, category: FixCategory) -> None:
@@ -170,6 +249,9 @@ def respond(state: ChatState, text: str) -> None:
         show_emergency(state, emergency)
         return
     step = state.step or "category"
+    if not _passes_content_check(state, text, step):
+        _ask_next(state, moderation.flagged_message(TOPIC) + "\n\n")  # nothing is kept
+        return
     if step == "confirm_category":
         _handle_confirm_category(state, text)
     elif step == "category":
@@ -177,8 +259,38 @@ def respond(state: ChatState, text: str) -> None:
     elif step == "description":
         state.fields["description"] = _clip(text)
         _ask_next(state, "Got it. ")
+    elif step in ("location", "zip", "street"):
+        _handle_location(state, text, step)
+    elif step.startswith("detail:"):
+        _handle_detail(state, text, step.removeprefix("detail:"))
+    elif step == "name":
+        _handle_name(state, text)
+    elif step == "contact":
+        _handle_contact(state, text)
     else:
         _ask_next(state)
+
+
+def _is_chip_answer(state: ChatState, text: str) -> bool:
+    """True when the text is one of the chips we offered (our own words, nothing to check).
+
+    The panel already added the user's message, so the last assistant message is the
+    question that offered the chips.
+    """
+    last = state.last_assistant()
+    return last is not None and any(text in (c.value, c.label) for c in last.choices)
+
+
+def _passes_content_check(state: ChatState, text: str, step: str) -> bool:
+    """The content check on typed text, when OpenAI is set up (NFR-MOD-01, CITY-104).
+
+    Skipped for chip answers, and for the phone/email step: that answer must match a
+    phone or email pattern anyway, and contact details go nowhere else (NFR-PRIV-03).
+    If the check itself fails, text continues on these rule-based steps.
+    """
+    if not llm.is_configured() or step == "contact" or _is_chip_answer(state, text):
+        return True
+    return moderation.check_content(text=text).allowed
 
 
 def _handle_category(state: ChatState, text: str) -> None:
@@ -211,6 +323,92 @@ def _handle_confirm_category(state: ChatState, text: str) -> None:
         state.add_assistant("No problem. " + CHOOSE_TEXT, category_choices())
     else:  # the user may simply type the right category
         _handle_category(state, text)
+
+
+# ---------- location and details (CITY-104) ----------
+
+
+def _has_street(text: str) -> bool:
+    """True when the answer has more than a ZIP: some letters for a street or place."""
+    without_zip = re.sub(r"\d{5}(-\d{4})?", " ", text)
+    return len(re.findall(r"[A-Za-z]", without_zip)) >= MIN_STREET_LETTERS
+
+
+def _handle_location(state: ChatState, text: str, step: str) -> None:
+    """One answer can fill both the place and the ZIP; then the City area check runs."""
+    fields = state.fields
+    area = city_area.check_city_area(text)
+    if step != "zip" and _has_street(text):
+        fields["location"] = _clip(text)
+    if area.status == "no_zip":
+        if step == "zip" or not fields.get("location"):
+            state.add_assistant(f"{area.message} {_question(state, step)[0]}")
+            return
+        _ask_next(state)  # we have the place; ask for the ZIP
+        return
+    if area.status == "outside":
+        # No request outside the City (CITY-104 AC2): forget this place and ZIP.
+        fields.pop("location", None)
+        fields.pop("zip_code", None)
+        state.step = "location"
+        state.add_assistant(
+            f"{area.message} You can check an exact address on the "
+            f"[County Parcel Viewer]({city_area.check_address_url()}). {OUTSIDE_RETRY}"
+        )
+        return
+    fields["zip_code"] = area.zip_code
+    fields["area_status"] = area.status
+    fields["area_note"] = area.message if area.status == "maybe" else ""
+    if area.status == "maybe":  # note it and continue; the request can still be saved
+        note = f"{area.message} [County Parcel Viewer]({city_area.check_address_url()})\n\n"
+    else:
+        note = f"{area.message} "
+    _ask_next(state, note)
+
+
+def _detail_question(state: ChatState, question_id: str) -> FixQuestion | None:
+    category = _category(state)
+    questions = category.questions if category else []
+    return next((q for q in questions if q.id == question_id), None)
+
+
+def _handle_detail(state: ChatState, text: str, question_id: str) -> None:
+    """A chip, a typed answer or Skip. Either way the question is never asked again."""
+    answer = "" if _normalize(text) in DETAIL_SKIP_WORDS else _clip(text)[:MAX_SHORT_TEXT]
+    state.fields.setdefault("details", {})[question_id] = answer
+    _ask_next(state, "Thanks. " if answer else "Okay. ")
+
+
+def _handle_name(state: ChatState, text: str) -> None:
+    skipped = _normalize(text) in CONTACT_SKIP_WORDS
+    state.fields["name"] = "" if skipped else _clip(text)[:MAX_SHORT_TEXT]
+    _ask_next(state, "Okay. " if skipped else "Thanks. ")
+
+
+def clean_contact(text: str) -> str | None:
+    """A US phone number (10 digits) or an email address, tidied; None if it is neither."""
+    value = text.strip()
+    if EMAIL_PATTERN.match(value):
+        return value
+    digits = re.sub(r"\D", "", value)
+    if len(digits) == 11 and digits.startswith("1"):
+        digits = digits[1:]
+    if len(digits) == 10 and not re.search(r"[A-Za-z]", value):
+        return f"{digits[:3]}-{digits[3:6]}-{digits[6:]}"
+    return None
+
+
+def _handle_contact(state: ChatState, text: str) -> None:
+    if _normalize(text) in CONTACT_SKIP_WORDS:
+        state.fields["contact"] = ""
+        _ask_next(state, "Okay. ")
+        return
+    contact = clean_contact(text)
+    if contact is None:
+        state.add_assistant(CONTACT_RETRY, chips(SKIP))
+        return
+    state.fields["contact"] = contact
+    _ask_next(state, "Thanks. ")
 
 
 # ---------- photos (CITY-102) ----------

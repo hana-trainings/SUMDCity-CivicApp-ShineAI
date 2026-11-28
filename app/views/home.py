@@ -44,6 +44,38 @@ SMUD_TOOLS = [
     ),
 ]
 
+# City of Rancho Cordova tools (doc 04 section 2). Same card as SMUD, keyed card-city-*.
+CITY_TOOLS = [
+    (
+        "fix",
+        "Report a street problem",
+        "Send a photo of a pothole, graffiti or dumping.",
+        ":material/construction:",
+        routes.CITY_FIX,
+    ),
+    (
+        "green",
+        "Recycling helper",
+        "Find out which cart or drop-off an item goes in.",
+        ":material/recycling:",
+        routes.CITY_GREEN,
+    ),
+    (
+        "permit",
+        "Permit helper",
+        "Check if a home project may need a permit.",
+        ":material/assignment:",
+        routes.CITY_PERMIT,
+    ),
+    (
+        "grant",
+        "Grant navigator",
+        "Find City funding for community groups.",
+        ":material/volunteer_activism:",
+        routes.CITY_GRANT,
+    ),
+]
+
 
 def module_card(key: str, title: str, text: str, icon: str, page: str, section: str) -> None:
     with st.container(key=f"card-{section}-{key}"):
@@ -68,10 +100,10 @@ for index, (key, title, text, icon, page) in enumerate(SMUD_TOOLS):
     with columns[index % 2]:
         module_card(key, title, text, icon, page, "smud")
 
-st.subheader("Rancho Cordova", anchor=False)
-with st.container(key="card-city-services"):
-    st.markdown("### :material/apartment: City services")
-    st.write("City of Rancho Cordova services are on the way.")
-    st.badge("Coming soon", icon=":material/schedule:", color="gray")
+st.subheader(":material/apartment: Rancho Cordova", anchor=False)
+columns = st.columns(2)
+for index, (key, title, text, icon, page) in enumerate(CITY_TOOLS):
+    with columns[index % 2]:
+        module_card(key, title, text, icon, page, "city")
 
 data_vintage()

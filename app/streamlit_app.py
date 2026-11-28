@@ -42,7 +42,22 @@ PAGES = [
         ":material/travel_explore:",
     ),
     ("SMUD", "smud", routes.SMUD_EQUIPMENT, "Equipment advisor", ":material/schedule:"),
-    ("Rancho Cordova", "city", routes.CITY_HOME, "City services", ":material/apartment:"),
+    (
+        "Rancho Cordova",
+        "city",
+        routes.CITY_FIX,
+        "Report a street problem",
+        ":material/construction:",
+    ),
+    ("Rancho Cordova", "city", routes.CITY_GREEN, "Recycling helper", ":material/recycling:"),
+    ("Rancho Cordova", "city", routes.CITY_PERMIT, "Permit helper", ":material/assignment:"),
+    (
+        "Rancho Cordova",
+        "city",
+        routes.CITY_GRANT,
+        "Grant navigator",
+        ":material/volunteer_activism:",
+    ),
 ]
 
 navigation: dict[str, list] = {}

@@ -15,8 +15,12 @@ ALL_PAGES = [
     routes.SMUD_INCENTIVES,
     routes.SMUD_INCENTIVES_LIVE,
     routes.SMUD_EQUIPMENT,
-    routes.CITY_HOME,
+    routes.CITY_FIX,
+    routes.CITY_GREEN,
+    routes.CITY_PERMIT,
+    routes.CITY_GRANT,
 ]
+CITY_PAGES = [routes.CITY_FIX, routes.CITY_GREEN, routes.CITY_PERMIT, routes.CITY_GRANT]
 
 
 def run_page(path: str) -> AppTest:
@@ -71,3 +75,35 @@ def test_home_lists_all_smud_tools():
         "Equipment advisor",
     ]:
         assert title in text
+
+
+def test_home_lists_all_city_tools_as_cards():
+    at = run_page(routes.HOME)
+    text = " ".join(m.value for m in at.markdown)
+    assert "Rancho Cordova" in " ".join(h.value for h in at.subheader)
+    for title in [
+        "Report a street problem",
+        "Recycling helper",
+        "Permit helper",
+        "Grant navigator",
+    ]:
+        assert title in text
+    keys = {block.key for block in at.get("flex_container")}
+    for key in ["fix", "green", "permit", "grant"]:
+        assert f"card-city-{key}" in keys
+
+
+@pytest.mark.parametrize(
+    ("path", "feature"),
+    [
+        (routes.CITY_FIX, "Report a street problem"),
+        (routes.CITY_GREEN, "Recycling helper"),
+        (routes.CITY_PERMIT, "Permit helper"),
+        (routes.CITY_GRANT, "Grant navigator"),
+    ],
+)
+def test_city_pages_show_coming_soon_with_feature_name(path, feature):
+    at = run_page(path)
+    assert not at.exception, at.exception
+    assert at.title[0].value == feature
+    assert any(f"{feature} is on the way." in m.value for m in at.markdown)

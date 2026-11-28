@@ -17,5 +17,8 @@ SMUD_INCENTIVES = "views/smud_incentive_finder.py"
 SMUD_INCENTIVES_LIVE = "views/smud_incentive_live.py"
 SMUD_EQUIPMENT = "views/smud_equipment_advisor.py"
 
-# Rancho Cordova section (doc 04; one placeholder page for now)
-CITY_HOME = "views/city_home.py"
+# Rancho Cordova section (doc 04, doc 02 section 6.1)
+CITY_FIX = "views/city_fix.py"
+CITY_GREEN = "views/city_green.py"
+CITY_PERMIT = "views/city_permit.py"
+CITY_GRANT = "views/city_grant.py"

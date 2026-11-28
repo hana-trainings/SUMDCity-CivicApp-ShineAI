@@ -1,13 +1,19 @@
 """RanchoFix chat: report a street problem (CITY-101 to 106, doc 04 section 4).
 
 Plain Python: no Streamlit here. The page hands start() and respond() to chat_panel.
+
+On every message respond() runs the safety gate FIRST (CITY-103): danger -> emergency
+panel, status "emergency", nothing saved, chat locked until Start over.
 """
 
 from uuid import uuid4
 
 from app.models.chat import ChatState, Choice
-from app.models.city_fix import FixCategory
-from app.services.city import fix_categories
+from app.models.city_fix import FixCategory, FixEmergency
+from app.services.city import fix_categories, fix_safety
+from app.utils.log import get_logger
+
+logger = get_logger(__name__)
 
 MODULE_KEY = "city_fix"
 
@@ -62,8 +68,31 @@ def _chosen_category(text: str) -> FixCategory | None:
     return None
 
 
+EMERGENCY_TEXT = (
+    "This sounds like it could be dangerous, so I won't take a request here. "
+    "If anyone is hurt or in danger, call **911** now."
+)
+
+
+def show_emergency(state: ChatState, info: FixEmergency) -> None:
+    """Lock the chat on the emergency panel. Only Start over leaves it; nothing is saved."""
+    state.status = "emergency"
+    state.step = None
+    state.data["progress"] = None
+    logger.info("RanchoFix emergency shown: keyword=%s", info.keyword)  # never user text
+    state.add_assistant(
+        EMERGENCY_TEXT, block={"type": "emergency", "data": info.model_dump(mode="json")}
+    )
+
+
 def respond(state: ChatState, text: str) -> None:
     """Handle one user message. The panel already added it to the transcript."""
+    if state.status == "emergency":
+        return  # only Start over leaves emergency mode (the panel hides the input anyway)
+    emergency = fix_safety.check_emergency(text)  # safety first, on every message
+    if emergency:
+        show_emergency(state, emergency)
+        return
     category = _chosen_category(text)
     if category is None:
         state.add_assistant("Which of these is closest to the problem?", category_choices())

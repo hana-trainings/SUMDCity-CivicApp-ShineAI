@@ -27,3 +27,20 @@ class FixCategory(BaseModel):
     questions: list[FixQuestion] = Field(default_factory=list)
     notes: str = ""
     department_to_verify: bool = False
+
+
+class FixPhone(BaseModel):
+    label: str
+    number: str
+
+
+class FixEmergency(BaseModel):
+    """What the RanchoFix emergency panel shows (doc 04 section 4.3, fix_safety.json)."""
+
+    title: str
+    steps: list[str]
+    phones: list[FixPhone]  # 911 always first
+    keyword: str  # the safety keyword that matched (for tests and the log, never user text)
+    power_line: bool = False
+    power_line_note: str = ""  # "Downed power lines are SMUD's job..." when power_line
+    smud_page: str | None = None  # route to the SMUD Report an issue page when power_line

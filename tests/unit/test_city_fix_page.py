@@ -43,3 +43,23 @@ def test_start_over_clears_chat_and_gives_a_new_photo_widget():
     state = at.session_state["city_fix"]
     assert len(state.messages) == 1  # only the greeting is left
     assert state.data["photo_token"] != first_token  # new key = empty photo widget
+
+
+def test_emergency_hides_the_input_and_shows_911_first(cases_dir):
+    at = open_page()
+    at.chat_input[0].set_value("There is a sinkhole in the road").run()
+    assert not at.exception, at.exception
+    assert any(header.value == "Stay safe first" for header in at.subheader)
+    assert len(at.chat_input) == 0  # the normal input is hidden in emergency mode
+    bodies = " ".join(element.proto.body for element in at.get("html"))
+    assert bodies.index("911") < bodies.index("916-851-8710")
+    assert not cases_dir.exists()
+
+
+def test_downed_power_line_links_to_smud_report_issue(cases_dir):
+    at = open_page()
+    at.chat_input[0].set_value("power line down and sparking").run()
+    assert not at.exception, at.exception
+    assert "SMUD's job" in page_text(at)
+    links = [element.proto.page for element in at.get("page_link")]
+    assert any("smud_report_issue" in link for link in links)

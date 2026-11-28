@@ -5,6 +5,7 @@ All the logic lives in app/services/city/fix_chat.py.
 """
 
 from app.components.chat import chat_panel, get_state
+from app.components.city_fix import render_block
 from app.components.layout import CITY_CHAT_DISCLAIMER, data_freshness, page_header
 from app.components.photo import photo_input
 from app.services.city import fix_chat
@@ -27,6 +28,7 @@ chat_panel(
     fix_chat.start,
     fix_chat.respond,
     placeholder="Describe the problem and where it is",
+    render_block=render_block,
     uses_llm=False,  # typed reports are rule-based; photos explain when OpenAI is missing
     disclaimer=CITY_CHAT_DISCLAIMER,
 )

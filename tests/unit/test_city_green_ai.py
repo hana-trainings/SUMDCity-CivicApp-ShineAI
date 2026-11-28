@@ -56,7 +56,7 @@ def test_unknown_item_runs_the_content_check_then_one_ai_call(ai, fake_moderatio
     assert len(ai.calls) == 1
     assert "rubber duck" in last(state).content
     assert "Trash cart" in last(state).content
-    assert labels(last(state)) == ["That's not right"]
+    assert labels(last(state)) == ["Yes", "No", "That's not right"]
 
 
 def test_ai_prompt_lists_the_bins_from_the_data(ai):
@@ -122,12 +122,12 @@ def test_known_items_skip_the_content_check(ai, fake_moderation):
 def test_choosing_a_bin_shows_its_rules_from_the_data():
     state = chat("rubber duck", "garbage")
     assert "Trash cart" in last(state).content
-    assert waste.bin_info("garbage")["rules"] in last(state).content
+    assert last(state).block["rules"] == waste.bin_info("garbage")["rules"]
 
 
 def test_typed_bin_label_also_works():
     state = chat("rubber duck", "Recycling (blue cart)")
-    assert waste.bin_info("recycling")["rules"] in last(state).content
+    assert last(state).block["rules"] == waste.bin_info("recycling")["rules"]
 
 
 def test_not_sure_shows_the_bin_guide_with_all_five_bins():
@@ -185,7 +185,7 @@ def test_photo_uses_the_five_bin_ids_and_the_data_wins(ai):
         assert f'"{bin_id}"' in system
     assert "This looks like **banana peel**" in last(state).content
     assert "Organics (green cart)" in last(state).content
-    assert labels(last(state)) == ["That's not right"]
+    assert labels(last(state)) == ["Yes", "No", "That's not right"]
 
 
 def test_photo_of_an_unlisted_item_uses_the_ai_bin(ai):

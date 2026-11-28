@@ -120,6 +120,22 @@ _CSS = """
   .st-key-site_header { padding: 12px 16px; }
   [class*="st-key-msg-user-"] { max-width: 88%; }
 }
+
+/* City answer card (answer_card in app/components/city_cards.py, doc 02 section 5).
+   White card with an accent-city (#4338CA) left border. The badge is st.badge (theme
+   violet = accent-city) with an icon AND words. */
+[class*="st-key-answer-card-"] {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-left: 6px solid #4338CA;
+  border-radius: 14px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 12px rgba(15, 23, 42, .06);
+}
+[class*="st-key-answer-card-"] .ca-answer-title { font-size: 20px; font-weight: 700; color: #0F172A; margin: 0; }
+@media (max-width: 640px) {
+  [class*="st-key-answer-card-"] { padding: 16px; }
+}
 </style>
 """
 

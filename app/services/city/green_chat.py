@@ -8,12 +8,15 @@ Flow for a typed message (doc 04 section 5.2):
    item (CITY-202). If that name is in the data, the data's bin wins.
 4. The AI is unsure, failed or not set up -> the five bins as chips, plus "I'm not sure"
    (which shows the bin guide).
+5. Every answer is a short sentence plus an answer card built from the data (CITY-203),
+   then "Was this helpful?" chips that only get a thank-you.
 
 Photos (handle_photo): image prep -> content check -> vision with the five bin ids -> the
 same checks as step 3 and 4.
 """
 
 import hashlib
+from typing import Any
 from uuid import uuid4
 
 from app.models.chat import ChatState, Choice, chips
@@ -44,6 +47,8 @@ def start() -> ChatState:
 
 def respond(state: ChatState, text: str) -> None:
     if state.step == "choose_bin" and _answer_choose_bin(state, text):
+        return
+    if state.step == "feedback" and _acknowledge_feedback(state, text):
         return
     if text == NOT_RIGHT:
         ask_bin(state, state.data.get("last_item", ""))
@@ -124,33 +129,97 @@ def safety_first(state: ChatState, lines: list[str], shown: list[str] | None = N
 
 
 def answer_item(state: ChatState, item: WasteItem, seen_as: str = "") -> None:
-    """Answer from the data only: the item's bin and tip.
+    """Answer from the data only: the item's bin, tip, programs and sites.
 
     seen_as: the AI's name for the item (photo or unknown text), so the user can correct it.
     """
-    state.step = "item"
-    state.data["last_item"] = item.name
-    lines = []
-    if seen_as:
-        lines.append(f"This looks like **{seen_as}**.")
-    lines.append(f"**{item.name.capitalize()}** goes to **{waste.bin_label(item.bin)}**.")
-    if item.tip:
-        lines.append(item.tip)
-    lines.append(NEXT_QUESTION)
-    choices = chips(NOT_RIGHT) if seen_as else []
-    state.add_assistant("\n\n".join(lines), choices=choices)
+    intro = f"This looks like **{seen_as}**. " if seen_as else ""
+    intro += f"**{item.name.capitalize()}** goes to **{waste.bin_label(item.bin)}**."
+    _send_answer(state, intro, item.bin, item.name, item=item, from_ai=bool(seen_as))
 
 
 def _answer_ai_bin(state: ChatState, guess: BinGuess) -> None:
-    """The AI's bin for an item that is not in our data. The rules come from the data."""
-    state.step = "item"
-    state.data["last_item"] = guess.item
+    """The AI's bin for an item that is not in our data. Everything else comes from data."""
     name = f"**{guess.item}**" if guess.item else "this item"
-    text = (
-        f"This looks like {name}. I think it goes to **{waste.bin_label(guess.bin)}**.\n\n"
-        f"{waste.bin_info(guess.bin)['rules']}\n\n{NEXT_QUESTION}"
-    )
-    state.add_assistant(text, choices=chips(NOT_RIGHT))
+    intro = f"This looks like {name}. I think it goes to **{waste.bin_label(guess.bin)}**."
+    _send_answer(state, intro, guess.bin, guess.item, from_ai=True)
+
+
+def answer_block(
+    state: ChatState, bin_id: str, item_name: str, item: WasteItem | None = None
+) -> dict[str, Any]:
+    """Everything the answer card shows (CITY-203), taken from the data files.
+
+    E-waste and hazardous answers also list curbside programs and drop-off sites. When an
+    item has no matching site, the hauler's phone is shown so the user can ask.
+    """
+    info = waste.bin_info(bin_id)
+    words = item.words if item is not None else [item_name]
+    no_dropoff = item.no_dropoff if item is not None else False
+    programs, sites, help_contact = [], [], None
+    if bin_id in waste.DROPOFF_BINS:
+        programs = [{"name": p["name"], "how": p["how"]} for p in waste.programs_for(bin_id, item)]
+        sites = [
+            {key: site[key] for key in ("name", "address", "hours", "phone", "limits")}
+            for site in waste.dropoffs_for(words, no_dropoff)
+        ]
+        if bin_id == "hazardous" and not sites and not no_dropoff:
+            hauler = waste.hauler_contact()
+            help_contact = {"name": hauler["name"], "phone": hauler["phone"]}
+    return {
+        "type": "green_answer",
+        "id": len(state.messages),  # makes widget keys unique per answer
+        "title": (item_name or "Your item").capitalize(),
+        "bin": bin_id,
+        "bin_label": waste.bin_label(bin_id),
+        "bin_icon": info.get("icon", "info"),
+        "tip": item.tip if item is not None else "",
+        "rules": info["rules"],
+        "schedule": info.get("schedule", ""),
+        "inferred": (item.inferred or "") if item is not None else "",
+        "programs": programs,
+        "sites": sites,
+        "no_dropoff": no_dropoff,
+        "help_contact": help_contact,
+        "source_url": info["source_url"],
+        "last_updated": waste.guide()["last_updated"],
+        "ask_feedback": True,
+    }
+
+
+def _send_answer(
+    state: ChatState,
+    intro: str,
+    bin_id: str,
+    item_name: str,
+    *,
+    item: WasteItem | None = None,
+    from_ai: bool = False,
+) -> None:
+    """One answer message: a short sentence, the answer card, "Was this helpful?" chips."""
+    state.step = "feedback"
+    state.data["last_item"] = item_name
+    choices = chips("Yes", "No")
+    if from_ai:  # the user can always correct the AI (doc 04 section 3.3)
+        choices += chips(NOT_RIGHT)
+    state.add_assistant(intro, choices=choices, block=answer_block(state, bin_id, item_name, item))
+
+
+def _acknowledge_feedback(state: ChatState, text: str) -> bool:
+    """ "Was this helpful?" Yes/No only gets a thank-you; nothing is saved."""
+    answer = waste.normalize(text)
+    if answer not in ("yes", "no"):
+        return False
+    state.step = "item"
+    if answer == "yes":
+        reply = f"Great, thanks for letting me know! {NEXT_QUESTION}"
+    else:
+        reply = (
+            "Thanks for telling me. The official guide link on the card has more details. "
+            f"{NEXT_QUESTION}"
+        )
+    state.add_assistant(reply, choices=START_CHIPS)
+    return True
 
 
 def bin_chips() -> list[Choice]:
@@ -188,14 +257,9 @@ def _answer_choose_bin(state: ChatState, text: str) -> bool:
         return False
     item_name = state.data.get("pending_item", "")
     safety_first(state, waste.safety_lines(item_name, bin_id=bin_id))
-    state.step = "item"
-    state.data["last_item"] = item_name
     what = f"**{item_name}**" if item_name else "your item"
-    info = waste.bin_info(bin_id)
-    state.add_assistant(
-        f"OK! Here's how **{waste.bin_label(bin_id)}** works, so you can check it fits "
-        f"{what}:\n\n{info['rules']}\n\n{NEXT_QUESTION}"
-    )
+    intro = f"OK! Here's how **{waste.bin_label(bin_id)}** works, so you can check it fits {what}."
+    _send_answer(state, intro, bin_id, item_name)
     return True
 
 

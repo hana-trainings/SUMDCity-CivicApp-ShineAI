@@ -45,4 +45,4 @@ def test_known_items_answer_from_data_without_ai(fake_llm, text, bin_words):
 def test_known_item_works_without_an_openai_key():
     state = chat("milk jug")
     assert "Recycling (blue cart)" in last(state).content
-    assert "Rinse it" in last(state).content
+    assert "Rinse it" in last(state).block["tip"]

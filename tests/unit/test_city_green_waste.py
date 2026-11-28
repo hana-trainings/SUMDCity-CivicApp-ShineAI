@@ -46,3 +46,15 @@ def test_every_item_answer_comes_from_the_data():
     for item in waste.items():
         assert item.bin in waste.bin_ids()
         assert waste.find_item(item.name).name == item.name
+
+
+def test_dropoff_matching_is_strict():
+    # "paint thinner" must not match Kiefer Landfill, which only accepts "paint".
+    names = [site["id"] for site in waste.dropoffs_for(["paint thinner"])]
+    assert names == []
+    assert [site["id"] for site in waste.dropoffs_for(["oil filter"])] == [
+        "nars",
+        "kiefer",
+        "srts",
+        "swcc",
+    ]

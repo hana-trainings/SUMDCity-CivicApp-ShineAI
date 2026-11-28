@@ -67,7 +67,7 @@ def test_smoking_leaking_or_on_fire_puts_911_first(text):
 
 def test_lithium_battery_tip_says_tape_both_ends():
     answer = replies_after_user(chat("lithium battery"))[1]
-    assert "Tape both ends" in answer.content
+    assert "Tape both ends" in answer.block["tip"]
 
 
 def test_safe_items_have_no_safety_note():

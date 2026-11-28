@@ -121,3 +121,61 @@ def safety_lines(text: str, item: WasteItem | None = None, bin_id: str | None = 
     if flagged and not emergency:
         lines.append(CALL_911_IF)
     return lines
+
+
+# ---------- curbside programs and drop-off sites (CITY-203 AC2) ----------
+
+# Bins that never go in a cart: their answers list curbside programs and drop-off sites.
+DROPOFF_BINS = ("ewaste", "hazardous")
+# The bulky item pickup is the curbside program for electronic waste (its name in the
+# data says "includes electronic waste"); no ewaste item names it, so we link it here.
+EWASTE_PROGRAM = "bulky"
+HAULER_CONTACT = "atlas_disposal"  # city_contacts.json key for questions about an item
+
+
+def program(program_id: str) -> dict[str, Any] | None:
+    for entry in guide()["curbside_programs"]:
+        if entry["id"] == program_id:
+            return entry
+    return None
+
+
+def programs_for(bin_id: str, item: WasteItem | None = None) -> list[dict[str, Any]]:
+    """Curbside programs that fit: the item's own program, and bulky pickup for e-waste."""
+    ids: list[str] = []
+    if item is not None and item.program:
+        ids.append(item.program)
+    if bin_id == "ewaste":
+        ids.append(EWASTE_PROGRAM)
+    found = [program(program_id) for program_id in ids]
+    return [entry for entry in found if entry is not None]
+
+
+def _same_phrase(first: str, second: str) -> bool:
+    """Equal after normalizing, allowing a plural "s" or "es" ("oil filter" = "oil filters").
+
+    Stricter than contains_phrase on purpose: "paint thinner" must NOT match a site that
+    only accepts "paint".
+    """
+    a, b = normalize(first), normalize(second)
+    return bool(a) and any(x == y + end for x, y in ((a, b), (b, a)) for end in ("", "s", "es"))
+
+
+def dropoffs_for(words: list[str], no_dropoff: bool = False) -> list[dict[str, Any]]:
+    """Drop-off sites whose `accepts` list names the item (name or any alias).
+
+    A site that accepts only a few things (like Kiefer Landfill) appears only for those.
+    Items marked `no_dropoff` (fireworks, ammunition) get no sites.
+    """
+    if no_dropoff:
+        return []
+    return [
+        site
+        for site in guide()["dropoff_sites"]
+        if any(_same_phrase(word, accepted) for word in words for accepted in site["accepts"])
+    ]
+
+
+def hauler_contact() -> dict[str, Any]:
+    """The City's waste hauler (Atlas Disposal) from city_contacts.json."""
+    return load_json("city/city_contacts.json")["contacts"][HAULER_CONTACT]

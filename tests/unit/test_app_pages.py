@@ -42,6 +42,9 @@ CHAT_PAGES = [
     routes.SMUD_EQUIPMENT,
 ]
 DISCLAIMER = "Not official SMUD or City software"
+# City chat pages show CITY_CHAT_DISCLAIMER under the input instead (CITY-007).
+CITY_DISCLAIMER = "Not official City of Rancho Cordova software"
+CITY_CHAT_PAGES = [routes.CITY_GREEN]
 
 
 def html_texts(at: AppTest) -> list[str]:
@@ -55,10 +58,11 @@ def test_page_renders(path):
     assert not at.exception, at.exception
     # Every page shows the demo disclaimer (doc 02 section 9.3).
     texts = [m.value for m in at.markdown] + html_texts(at)
-    assert any(DISCLAIMER in text for text in texts)
+    expected = CITY_DISCLAIMER if path in CITY_CHAT_PAGES else DISCLAIMER
+    assert any(expected in text for text in texts)
 
 
-@pytest.mark.parametrize("path", CHAT_PAGES)
+@pytest.mark.parametrize("path", CHAT_PAGES + CITY_CHAT_PAGES)
 def test_chat_pages_show_one_line_disclaimer_not_the_footer_box(path):
     # The footer box used to sit between the conversation and the input (doc 02 section 7).
     at = run_page(path)
@@ -99,7 +103,6 @@ def test_home_lists_all_city_tools_as_cards():
     ("path", "feature"),
     [
         (routes.CITY_FIX, "Report a street problem"),
-        (routes.CITY_GREEN, "Recycling helper"),
         (routes.CITY_PERMIT, "Permit helper"),
         (routes.CITY_GRANT, "Grant navigator"),
     ],

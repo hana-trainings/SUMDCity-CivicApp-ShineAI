@@ -38,6 +38,9 @@ BlockRenderer = Callable[[dict[str, Any]], None]
 ASSISTANT_AVATAR = ":material/support_agent:"
 USER_AVATAR = ":material/person:"
 ERROR_REPLY = "Something went wrong on my side. Please try again, or press **Start over**."
+# Height of the scrolling transcript in pixels. Leaves room for the header, chips and
+# input on a laptop screen; results inside the box scroll with the conversation.
+TRANSCRIPT_HEIGHT = 520
 
 
 def get_state(module_key: str, start: StartFn) -> ChatState:
@@ -66,14 +69,28 @@ def send(state: ChatState, shown_text: str, respond: RespondFn, value: str | Non
         state.add_assistant(ERROR_REPLY)
 
 
-def _draw_messages(state: ChatState, render_block: BlockRenderer | None) -> None:
-    for message in state.messages:
-        avatar = ASSISTANT_AVATAR if message.role == "assistant" else USER_AVATAR
-        with st.chat_message(message.role, avatar=avatar):
-            if message.content:
-                st.markdown(message.content)
-            if message.block and render_block:
-                render_block(message.block)
+def _draw_messages(
+    module_key: str, state: ChatState, render_block: BlockRenderer | None
+) -> None:
+    """The transcript, in a scroll box that follows the newest message.
+
+    Why a fixed-height box? Streamlit does not scroll the PAGE after a rerun, so new answers
+    (and the quick-reply chips) ended up below the screen. A container with a height and
+    autoscroll=True always shows its bottom, and the chips sit right under it.
+    Each message gets a keyed wrapper (msg-user-N / msg-assistant-N) so style.py can tell
+    questions and answers apart (doc 02 section 7).
+    """
+    with st.container(height=TRANSCRIPT_HEIGHT, autoscroll=True, key=f"chat_box_{module_key}"):
+        for index, message in enumerate(state.messages):
+            avatar = ASSISTANT_AVATAR if message.role == "assistant" else USER_AVATAR
+            with (
+                st.container(key=f"msg-{message.role}-{index}"),
+                st.chat_message(message.role, avatar=avatar),
+            ):
+                if message.content:
+                    st.markdown(message.content)
+                if message.block and render_block:
+                    render_block(message.block)
 
 
 def _chip_answer(module_key: str, state: ChatState) -> tuple[str, str] | None:
@@ -138,7 +155,7 @@ def chat_panel(
             reset(module_key)
             st.rerun()
 
-    _draw_messages(state, render_block)
+    _draw_messages(module_key, state, render_block)
 
     if state.status == "emergency":
         return state  # safety first: no more normal intake until Start over

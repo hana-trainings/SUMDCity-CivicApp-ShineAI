@@ -119,6 +119,8 @@ Three layers, in this order. Use the first layer that can do the job.
 
 **Forbidden:** targeting Streamlit's internal classes or test IDs (`.css-…`, `.e1…`, `[data-testid=…]`, `.block-container`, `.stButton`), `!important`, unsafe HTML with user text (always escape user input, NFR-SEC-05), CSS in `app/views`.
 
+**One approved exception:** `[class*="st-key-msg-"] [data-testid="stChatMessage"] { background: transparent; }` in `style.py`, so our question/answer bubble colors (§7) show through Streamlit's default grey. It only clears a background inside our own keyed wrappers; if a Streamlit upgrade breaks it, bubbles fall back to the default look, nothing else. Do not add more.
+
 Why: internal class names change between Streamlit releases and break silently. Keyed containers are a stable public feature, so the look survives upgrades.
 
 Key naming: `snake_case` for one-off containers (`site_header`, `emergency_panel`) and `kind-variant-id` for repeated ones (`card-smud-bill`, `program-ev_charger_rebate`). Use `[class*="st-key-card-"]` selectors for repeated ones.
@@ -182,6 +184,8 @@ Home uses a two-column card grid (stacks to one column on phones).
 
 | Rule | Requirement |
 |---|---|
+| Transcript | Messages sit in a fixed-height scroll box (`TRANSCRIPT_HEIGHT` in `chat.py`) that auto-scrolls to the newest message; chips sit right under it, above the input, so the latest question and its answers are always on screen without scrolling the page |
+| Question vs answer | Assistant messages: white card, 4 px `primary` left edge, left side. User messages: `primary-tint` bubble with a light-blue border, right side. Position AND color differ (never color alone) |
 | Greeting | Assistant speaks first: one friendly sentence on what it can do + suggestion chips (the demo starters in doc 01) |
 | One question per turn | Max 2–3 short sentences per assistant message; one question, ending in "?" |
 | Chips | Every enum, yes/no, skip and confirm step offers chips. Typing still works. A chip click is the same as typing that answer |
@@ -344,7 +348,8 @@ Starter for `style.py` (extend only with keyed selectors):
 | Constraint | What we do instead |
 |---|---|
 | No true top navigation bar | Navy sidebar + app header band component |
-| Chat bubbles can't be restyled safely (internal classes) | Use theme colors and avatars; put rich content inside the message |
+| Chat bubbles can't be restyled safely (internal classes) | Wrap each message in a keyed container and style the wrapper; one documented exception clears the inner grey fill (§4) |
+| The page does not scroll to new content after a rerun | Transcript in a fixed-height container with `autoscroll=True` (§7) |
 | Every interaction reruns the script | Keep chat state in `st.session_state`; chips via `st.pills` |
 | `layout` is set once per app | One `centered` layout for all pages |
 | Hover-only effects aren't reliable on touch | Never hide information behind hover |

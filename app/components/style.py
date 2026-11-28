@@ -71,6 +71,23 @@ _CSS = """
 .ca-row-label { color: #475569; font-size: 14px; margin: 0; }
 .ca-row-value { color: #0F172A; margin: 0 0 8px 0; }
 
+/* ---------- chat: tell questions and answers apart (doc 02 section 7) ----------
+   Assistant = white card with a blue edge on the left. User = light blue bubble on the right.
+   Alignment AND color differ, so the difference never depends on color alone. */
+[class*="st-key-chat_box_"] { background: #F8FAFC; border-radius: 12px; }
+[class*="st-key-msg-assistant-"] {
+  background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 4px solid #0369A1;
+  border-radius: 12px; padding: 4px 10px; width: 92%; box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+[class*="st-key-msg-user-"] {
+  background: #E0F2FE; border: 1px solid #7DD3FC; border-radius: 12px;
+  padding: 4px 10px; width: 80%; margin-left: auto; box-sizing: border-box;
+}
+/* The ONE allowed selector on Streamlit's own markup (doc 02 section 4): the chat message's
+   test id, used only to clear its default grey fill so our bubble colors show through. */
+[class*="st-key-msg-"] [data-testid="stChatMessage"] { background: transparent; }
+
 /* ---------- small labels ---------- */
 .ca-chip {
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 700;
@@ -91,6 +108,8 @@ _CSS = """
   [class*="st-key-card-"], .st-key-hero, [class*="st-key-emergency_panel"],
   [class*="st-key-case_receipt"], .st-key-confirm_card, [class*="st-key-program-"] { padding: 16px; }
   .st-key-site_header { padding: 12px 16px; }
+  [class*="st-key-msg-assistant-"] { width: 100%; }
+  [class*="st-key-msg-user-"] { width: 90%; }
 }
 </style>
 """

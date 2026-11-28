@@ -8,7 +8,7 @@ Load files only through `app/services/seed_data.py`, for example `load_json("smu
 ```
 data/
 ├── smud/              SMUD seed data (below)
-├── city/              Rancho Cordova data (added when doc 04 is written)
+├── city/              Rancho Cordova data (planned, story CITY-006; see docs/requirements/04-city-features.md)
 └── submitted_cases/   demo case files written at runtime (git-ignored, never commit)
 ```
 
@@ -53,8 +53,8 @@ Most values were scraped from smud.org on 2026-07-05. ZIP averages are illustrat
 ## Updating data
 
 A refresh tool is **planned** (story SMUD-701, `docs/requirements/05-smud-data-refresh-tool.md`):
-`python scripts/refresh_smud_data.py` will preview changes from smud.org and write them only with
-`--apply`. Do **not** reuse the previous cohort's scraper: it saved the off-peak price as the peak
+`python scripts/refresh_smud_data.py` will refresh the data from smud.org when run (validated values only;
+`--preview` just shows changes). City permit data gets its own tool (doc 06). Do **not** reuse the previous cohort's scraper: it saved the off-peak price as the peak
 price and overwrites files without review.
 
 Until the tool exists, update by hand:

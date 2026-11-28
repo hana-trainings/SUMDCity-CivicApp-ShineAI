@@ -18,7 +18,10 @@ features from their own stories.
 | Incentive finder | Find SMUD rebates for EV chargers, heat pumps, appliances and more, plus live smud.org results |
 | Incentive live search | Ask in plain words; get smud.org results explained simply |
 | Equipment advisor | See what you could save by running appliances outside the 5–8 PM weekday peak |
-| City services | Coming soon (Rancho Cordova) |
+| Report a street problem (City) | RanchoFix: photo of a pothole, sidewalk, graffiti or dumping → demo service request *(in progress)* |
+| Recycling helper (City) | RanchoGreen: photo or name of an item → which cart or drop-off *(in progress)* |
+| Permit helper (City) | RanchoPermit: "Do I need a permit?" + checklist *(student stories)* |
+| Grant navigator (City) | RanchoGrant: City funding, eligibility, checklist, draft proposal *(student stories)* |
 
 ## Local setup (Windows, PowerShell)
 
@@ -90,7 +93,8 @@ Look and feel: `docs/requirements/02-ui-ux-requirements.md`.
 
 ## Building a story
 
-1. Read your story in `docs/requirements/` (and `docs/planning/` for who builds what).
+1. Read your story: SMUD in `docs/requirements/01-smud-features-user-stories.md`, City in `docs/planning/rancho-student-stories.md`
+   (each City story has an AI prompt to paste). Who builds what: `docs/planning/rancho-work-planner.md`.
 2. Add or fill in the page in `app/views` and the logic in `app/services`. Reuse `chat_panel`
    and the layout components; never write CSS in a page.
 3. Add unit tests in `tests/unit`.

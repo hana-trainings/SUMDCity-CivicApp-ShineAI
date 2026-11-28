@@ -97,24 +97,27 @@ def _mentions_any(texts: list[str], words: list[str]) -> bool:
     return any(contains_phrase(text, word) for text in texts for word in words)
 
 
-def safety_lines(text: str, item: WasteItem | None = None) -> list[str]:
+def safety_lines(text: str, item: WasteItem | None = None, bin_id: str | None = None) -> list[str]:
     """The safety note to show BEFORE the answer (CITY-204), or [] when none is needed.
 
     Rule-based, so it works without an OpenAI key. Checks the user's words and, when an
     item matched, the item's own name and aliases (so "syringe" and "sharps" both count).
     - Smoking, leaking or on fire -> call 911 now (first line).
-    - Item flagged `safety` -> "Don't put this in any cart."
+    - Item flagged `safety` (or AI-picked hazardous bin) -> "Don't put this in any cart."
     - Sharps, broken glass, fireworks or ammunition -> "Don't touch it. Ask an adult to help."
     """
     texts = [text, *(item.words if item else [])]
+    # An AI-picked item that is not in the data has no `safety` flag. Every hazardous item
+    # in the data is flagged (tested), so a hazardous bin counts as flagged too.
+    flagged = item.safety if item is not None else bin_id == "hazardous"
     emergency = _mentions_any([text], _safety_words("emergency_words"))
     lines: list[str] = []
     if emergency:
         lines.append(CALL_911_NOW)
-    if item is not None and item.safety:
+    if flagged:
         lines.append(NOT_IN_CART)
     if _mentions_any(texts, _safety_words("dont_touch_words")):
         lines.append(DONT_TOUCH)
-    if item is not None and item.safety and not emergency:
+    if flagged and not emergency:
         lines.append(CALL_911_IF)
     return lines

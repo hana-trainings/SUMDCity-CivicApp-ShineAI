@@ -20,3 +20,20 @@ class WasteItem(BaseModel):
     def words(self) -> list[str]:
         """The name plus every alias: all the phrases that point to this item."""
         return [self.name, *self.aliases]
+
+
+UNSURE_BELOW = 0.6  # same rule as the vision helper (doc 04 section 3.2)
+
+
+class BinGuess(BaseModel):
+    """What the AI thinks: a bin id (validated against the five bins) and a short item name."""
+
+    bin: str = "unknown"  # one of the five bin ids, or "unknown"
+    item: str = ""  # a few plain words, e.g. "pizza box"; "" when the AI gave none
+    confidence: float = 0.0
+    failed: bool = False  # True when the AI could not be reached
+
+    @property
+    def unsure(self) -> bool:
+        """True when the user should choose the bin instead of trusting the AI."""
+        return self.failed or self.bin == "unknown" or self.confidence < UNSURE_BELOW

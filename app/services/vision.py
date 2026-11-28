@@ -20,12 +20,12 @@ The call goes through llm.chat_json (the one OpenAI wrapper, NFR-LLM-01), so tes
 with the `fake_llm` fixture. Pass bytes from images.prepare(), never the raw upload.
 """
 
-import base64
 from typing import Any
 
 from pydantic import BaseModel
 
 from app.services import llm
+from app.services.images import to_data_url
 
 UNKNOWN = "unknown"
 UNSURE_BELOW = 0.6  # doc 04 section 3.2
@@ -55,11 +55,6 @@ class VisionResult(BaseModel):
         return self.label == UNKNOWN or self.confidence < UNSURE_BELOW
 
 
-def _data_url(image_bytes: bytes) -> str:
-    """The photo as a base64 data URL, the way the chat API accepts images inline."""
-    return "data:image/jpeg;base64," + base64.b64encode(image_bytes).decode("ascii")
-
-
 def _match_label(raw: Any, labels: list[str]) -> str:
     """The model's label if it is one of ours (case-insensitive), else "unknown"."""
     by_lower = {label.lower(): label for label in labels}
@@ -85,7 +80,7 @@ def classify_image(image_bytes: bytes, labels: list[str], instructions: str) -> 
             "role": "user",
             "content": [
                 {"type": "text", "text": "Here is the photo."},
-                {"type": "image_url", "image_url": {"url": _data_url(image_bytes)}},
+                {"type": "image_url", "image_url": {"url": to_data_url(image_bytes)}},
             ],
         }
     ]

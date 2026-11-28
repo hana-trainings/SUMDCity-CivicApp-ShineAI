@@ -10,6 +10,7 @@ prepare() checks the type and size, removes ALL metadata (EXIF, including GPS lo
 shrinks the long side to 1024 px and returns new JPEG bytes. Nothing is written to disk.
 """
 
+import base64
 from io import BytesIO
 from pathlib import PurePath
 
@@ -80,3 +81,8 @@ def prepare(data: bytes, filename: str = "") -> bytes:
     output = BytesIO()
     clean.save(output, format="JPEG", quality=JPEG_QUALITY)
     return output.getvalue()
+
+
+def to_data_url(jpeg_bytes: bytes) -> str:
+    """Prepared JPEG bytes as a base64 data URL, the way OpenAI accepts images inline."""
+    return "data:image/jpeg;base64," + base64.b64encode(jpeg_bytes).decode("ascii")

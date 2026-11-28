@@ -1,4 +1,4 @@
-"""City refresh tool, whole runs (CITY-703): preview, write, block, refuse, report.
+"""City refresh tool, whole runs (CITY-703, CITY-704): preview, write, block, refuse, report.
 
 Each test builds a throwaway git repo in tmp_path with copies of the City data files, so the real
 data/ folder is never touched. Page parsing is replaced by small hand-written values, so no City
@@ -11,6 +11,7 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
+import httpx
 import pytest
 
 from scripts import refresh_city_data as tool
@@ -21,9 +22,9 @@ REAL_DATA = Path(__file__).resolve().parents[2] / "data"
 TODAY = date(2027, 1, 15)
 CHART_ROWS = [
     ["PROJECT TYPE", "PERMIT REQUIRED?"],
-    ["ADU�s (Accessory Dwelling Units)", "YES"],
+    ["ADU\ufffds (Accessory Dwelling Units)", "YES"],
     ["AIR CONDITIONER AND\nHEATING, INCLUDING FURNACE\nREPLACEMENT (New or replacement)", "YES"],
-    ["FENCES", "NO, if under 7� high"],
+    ["FENCES", "NO, if under 7\ufffd high"],
     ["PATIO COVER, SHADE STRUCTURES,\nTRELLIS, SHEDS", "NO, if they do not exceed 120 SF"],
     ["RE-ROOF", "YES"],
     ["ROOF REPAIRS", "NO, less than 10%, or\n1,000 SF whichever\nis less"],
@@ -100,7 +101,7 @@ def test_nothing_changed_exits_0_and_writes_nothing(repo):
 
 
 def test_preview_leaves_every_file_byte_for_byte_unchanged(repo, capsys):
-    _set_row(repo, "FENCES", "NO, if under 8� high")
+    _set_row(repo, "FENCES", "NO, if under 8\ufffd high")
     before = _snapshot(repo)
 
     code = _run(repo, "--preview")
@@ -111,7 +112,7 @@ def test_preview_leaves_every_file_byte_for_byte_unchanged(repo, capsys):
 
 
 def test_default_run_writes_only_the_changed_field(repo):
-    _set_row(repo, "FENCES", "NO, if under 8� high")
+    _set_row(repo, "FENCES", "NO, if under 8\ufffd high")
     path = repo["root"] / "data" / "city" / "permits.json"
     before = path.read_text("utf-8").splitlines()
 
@@ -144,7 +145,7 @@ def test_yes_to_no_is_blocked_with_exit_2_and_not_written(repo, capsys):
 def test_refuses_to_write_with_uncommitted_changes(repo, capsys):
     path = repo["root"] / "data" / "city" / "permits.json"
     path.write_text(path.read_text("utf-8") + " ", encoding="utf-8")
-    _set_row(repo, "FENCES", "NO, if under 8� high")
+    _set_row(repo, "FENCES", "NO, if under 8\ufffd high")
     before = _snapshot(repo)
 
     assert _run(repo) == tool.EXIT_REFUSED
@@ -160,14 +161,14 @@ def test_preview_is_allowed_with_uncommitted_changes(repo):
 
 
 def test_failed_tests_after_writing_exit_2(repo, capsys):
-    _set_row(repo, "FENCES", "NO, if under 8� high")
+    _set_row(repo, "FENCES", "NO, if under 8\ufffd high")
 
     assert _run(repo, tests_ok=False) == tool.EXIT_BLOCKED
     assert "FAILED" in capsys.readouterr().out
 
 
 def test_report_is_saved_with_every_section(repo):
-    _set_row(repo, "FENCES", "NO, if under 8� high")
+    _set_row(repo, "FENCES", "NO, if under 8\ufffd high")
     _set_row(repo, "WATER HEATER", "NO")
 
     _run(repo, "--preview")
@@ -200,3 +201,70 @@ def test_missing_page_exits_3_and_other_pages_still_run(repo, capsys):
     assert code == tool.EXIT_PAGES_TO_SAVE
     assert "Save as PDF, save as" in out and "do-i-need-a-permit.pdf" in out
     assert "document updated (new version)" in out  # the forms page was still read
+
+
+# ---------------------------------------------------------------- contacts and links (CITY-704)
+
+BUILDING_TEXT = (
+    "Building and Safety\nIf you have questions, contact the Building and Safety Division\n"
+    "at PermitServices@cityofranchocordova.org or 916.851.8799.\n"
+    "City Hall is located at 2729 Prospect Park Drive."
+)
+
+
+def test_contacts_run_writes_the_new_phone(repo, monkeypatch):
+    monkeypatch.setattr(parse_permits, "page_text", lambda content, kind: BUILDING_TEXT)
+    args = tool.parse_args(
+        ["--saved-only", "--only", "contacts", "--sources-dir", str(repo["sources"])]
+    )
+
+    code = tool.run(args, repo_root=repo["root"], run_tests=lambda root: (True, "ok"), today=TODAY)
+
+    contacts = json.loads(
+        (repo["root"] / "data" / "city" / "city_contacts.json").read_text("utf-8")
+    )
+    permit_services = contacts["contacts"]["permit_services"]
+    assert code == tool.EXIT_DONE
+    assert permit_services["phone"] == "916-851-8799"
+    assert permit_services["email"] == "PermitServices@cityofranchocordova.org"
+    assert permit_services["verified_on"] == "2027-01-15"
+    assert contacts["contacts"]["city_hall"]["verified_on"] == "2026-11-27"  # untouched
+    readme = (repo["root"] / "data" / "README.md").read_text("utf-8")
+    assert (
+        "`city/city_contacts.json` | Refresh tool (doc 06): contacts.permit_services.phone"
+        in readme
+    )
+
+
+def test_link_check_reports_and_changes_nothing(repo, monkeypatch, capsys):
+    monkeypatch.setattr("time.sleep", lambda seconds: None)
+
+    def handler(request):
+        if "atlasdisposal" in str(request.url):
+            return httpx.Response(404)
+        if "cityofranchocordova" in str(request.url):
+            return httpx.Response(403)
+        return httpx.Response(200)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    args = tool.parse_args(["--preview", "--only", "links", "--sources-dir", str(repo["sources"])])
+    before = _snapshot(repo)
+
+    code = tool.run(args, repo_root=repo["root"], client=client, today=TODAY)
+
+    out = capsys.readouterr().out
+    assert code == tool.EXIT_DONE
+    assert _snapshot(repo) == before
+    assert "## Broken links\n- https://atlasdisposal.com/" in out
+    assert "## Blocked links, check by hand" in out
+    assert out.count("(HEAD)") >= 2  # the City site was asked twice, then left alone
+    assert "not requested: site blocks tools" in out
+
+
+def test_link_check_is_skipped_with_saved_only(repo, capsys):
+    args = tool.parse_args(
+        ["--preview", "--saved-only", "--only", "links", "--sources-dir", str(repo["sources"])]
+    )
+
+    assert tool.run(args, repo_root=repo["root"], today=TODAY) == tool.EXIT_DONE
+    assert "skipped: --saved-only makes no network requests" in capsys.readouterr().out

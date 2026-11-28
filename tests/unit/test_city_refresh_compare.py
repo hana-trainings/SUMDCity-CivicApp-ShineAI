@@ -13,7 +13,7 @@ DOC = f"{BASE}/home/showpublisheddocument"
 
 ROWS = [
     ["PROJECT TYPE", "PERMIT REQUIRED?"],
-    ["FENCES", "NO, if under 7’ high"],
+    ["FENCES", "NO, if under 7\u2019 high"],
     ["WATER HEATER", "YES"],
     ["RE-ROOF", "YES"],
     ["ROOF REPAIRS", "NO, less than 10%, or 1,000 SF whichever is less"],
@@ -75,7 +75,7 @@ def test_friendly_exempt_text_is_kept_when_the_numbers_match():
 
 
 def test_new_number_rewrites_exempt_when_and_flags_old_question():
-    rows = _rows_with("FENCES", "NO, if under 8’ high")
+    rows = _rows_with("FENCES", "NO, if under 8\u2019 high")
 
     findings = compare.compare_chart(_permits(FENCE), rows, CHART)
 
@@ -196,7 +196,7 @@ def test_same_form_with_new_version_is_document_updated():
 
 
 def test_form_found_by_name_when_document_id_changed():
-    links = [FormLink("Plumbing PME – Residential Permit", f"{DOC}/99/300")]
+    links = [FormLink("Plumbing PME \u2013 Residential Permit", f"{DOC}/99/300")]
 
     [change] = compare.compare_forms(_permits(WATER_HEATER), links, CHART).changes
 

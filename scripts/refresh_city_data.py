@@ -26,15 +26,21 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.city_refresh import parse_permits  # noqa: E402
+from scripts.city_refresh import links, parse_permits  # noqa: E402
 from scripts.city_refresh.compare import (  # noqa: E402
     Change,
     Findings,
     compare_apply_url,
     compare_chart,
+    compare_contacts,
     compare_forms,
 )
-from scripts.city_refresh.fetch import FetchResult, get_pages, pages_from_sources  # noqa: E402
+from scripts.city_refresh.fetch import (  # noqa: E402
+    FetchResult,
+    get_pages,
+    make_client,
+    pages_from_sources,
+)
 from scripts.city_refresh.write import (  # noqa: E402
     add_change_log_rows,
     apply_changes,
@@ -139,6 +145,43 @@ def refresh_permits(permits: dict, results: dict[str, FetchResult]) -> Findings:
     if ok:
         findings.add(compare_apply_url(permits, url, sources["building_and_safety"]))
     return findings
+
+
+def refresh_contacts(contacts: dict, permits: dict, results: dict[str, FetchResult]) -> Findings:
+    """Permit Services phone and email (by label) from Building and Safety, then Contact Us."""
+    findings = Findings()
+    pages = []
+    for key in ("building_and_safety", "contact_us"):
+        ok, text = read_page(results, key, parse_permits.page_text, findings)
+        if ok:
+            pages.append((permits["sources"][key], text))
+    if pages:
+        findings.add(compare_contacts(contacts, pages))
+    return findings
+
+
+def link_check_sections(
+    data_dir: Path, saved_only: bool, client: httpx.Client | None
+) -> list[tuple[str, list[str]]]:
+    """Check every URL in data/city/*.json. Reports only; nothing is changed (CITY-704 AC2)."""
+    if saved_only:
+        return [("Link check", ["- skipped: --saved-only makes no network requests"])]
+    urls = links.collect_urls(data_dir)
+    own_client = client is None
+    client = client or make_client()
+    try:
+        results = links.check_links(urls, client)
+    finally:
+        if own_client:
+            client.close()
+    broken, blocked = links.report_lines(results)
+    ok_count = sum(1 for result in results if result.status == "ok")
+    summary = f"- {len(urls)} links: {ok_count} ok, {len(broken)} broken, {len(blocked)} blocked"
+    return [
+        ("Link check", [summary]),
+        ("Broken links", broken),
+        ("Blocked links, check by hand (the site refuses automated tools)", blocked),
+    ]
 
 
 # ---------------------------------------------------------------- writing
@@ -277,6 +320,7 @@ def build_report(
         "New on City site (not in permits.json; add by hand, the tool never creates projects)",
         [f"- {label}" for label in findings.new_on_site],
     )
+    lines += _section("Check by hand", [f"- {note}" for note in findings.notes])
     for title, section_lines in extra_sections:
         lines += _section(title, section_lines)
     changed, blocked = len(findings.allowed), len(findings.blocked)
@@ -343,9 +387,11 @@ def run(
     findings = Findings()
     if "permits" in parts:
         findings.add(refresh_permits(data["permits.json"], results))
+    if "contacts" in parts:
+        findings.add(refresh_contacts(data["city_contacts.json"], data["permits.json"], results))
+    extra = link_check_sections(data_dir, args.saved_only, client) if "links" in parts else []
 
     written = update_files(findings, data, data_dir, today.isoformat(), args.preview)
-    extra: list[tuple[str, list[str]]] = []
     tests_ok = True
     if written:
         tests_ok, summary = run_tests(repo_root)

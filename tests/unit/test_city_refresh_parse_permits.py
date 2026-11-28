@@ -22,7 +22,7 @@ BASE = "https://www.cityofranchocordova.org"
     [
         ("YES", ("yes", "")),
         ("NO", ("no", "")),
-        ("NO, if under 7� high", ("depends", "if under 7' high")),
+        ("NO, if under 7\ufffd high", ("depends", "if under 7' high")),
         (
             "NO, less than 10%, or\n1,000 SF whichever\nis less",
             ("depends", "less than 10%, or 1,000 SF whichever is less"),
@@ -57,7 +57,7 @@ def test_label_matching_ignores_case_newlines_apostrophes_and_bracket_notes():
         parse.find_chart_row(ROWS, "ADU's (Accessory Dwelling Units)").value.permit_required
         == "yes"
     )
-    assert parse.find_chart_row(ROWS, "adu’s (accessory dwelling units)").value is not None
+    assert parse.find_chart_row(ROWS, "adu\u2019s (accessory dwelling units)").value is not None
     hvac = parse.find_chart_row(ROWS, "AIR CONDITIONER AND HEATING, INCLUDING FURNACE REPLACEMENT")
     assert hvac.value.permit_required == "yes"
 
@@ -161,7 +161,7 @@ def test_same_name_with_two_urls_is_reported_as_two():
     links = parse.form_links_from_text(FORMS_TEXT)
 
     assert len(parse.links_named(links, "Residential Structural Detail Sheets")) == 2
-    assert parse.links_named(links, "reroof – residential permit") == [
+    assert parse.links_named(links, "reroof \u2013 residential permit") == [
         f"{BASE}/home/showpublisheddocument/901/222"
     ]
     assert parse.links_named(links, "Not on the page") == []

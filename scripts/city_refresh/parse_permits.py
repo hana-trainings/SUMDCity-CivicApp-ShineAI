@@ -25,9 +25,9 @@ DOCUMENT_LINK = re.compile(
 DOCUMENT_ID = re.compile(r"/home/showpublisheddocument/(\d+)/(\d+)")
 
 # PDFs printed from a browser may show these characters instead of a plain apostrophe or quote.
-# "�" is the replacement character some PDFs give for a curly apostrophe (e.g. "ADU's").
-APOSTROPHES = "‘’ʼ´`�"
-DASHES = "‐‑‒–—−"
+# "\ufffd" is the replacement character some PDFs give for a curly apostrophe (e.g. "ADU's").
+APOSTROPHES = "\u2018\u2019\u02bc\u00b4`\ufffd"
+DASHES = "\u2010\u2011\u2012\u2013\u2014\u2212"
 
 
 # ---------------------------------------------------------------- text helpers (shared)
@@ -39,12 +39,12 @@ def clean_text(text: str) -> str:
         text = text.replace(char, "'")
     for char in DASHES:
         text = text.replace(char, "-")
-    text = text.replace("“", '"').replace("”", '"')
+    text = text.replace("\u201c", '"').replace("\u201d", '"')
     return re.sub(r"\s+", " ", text).strip()
 
 
 def normalize_label(text: str) -> str:
-    """Compare labels this way: cleaned and upper case ("ADU�s" == "ADU's")."""
+    """Compare labels this way: cleaned and upper case ("ADU\ufffds" == "ADU's")."""
     return clean_text(text).upper()
 
 

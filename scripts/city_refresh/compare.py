@@ -15,6 +15,12 @@ from typing import Any
 from urllib.parse import urlparse
 
 from scripts.city_refresh.fetch import CITY_HOSTS
+from scripts.city_refresh.parse_contacts import (
+    ADDRESS_PLACES,
+    CONTACT_LABELS,
+    find_contact,
+    find_street_address,
+)
 from scripts.city_refresh.parse_permits import (
     DOCUMENT_PATH,
     ChartValue,
@@ -351,4 +357,89 @@ def compare_apply_url(permits: dict, url: str | None, source_url: str) -> Findin
                 blocked=url_problem(url),
             )
         )
+    return findings
+
+
+# ---------------------------------------------------------------- Permit Services contact
+
+
+def phone_problem(phone: str) -> str:
+    return "" if re.fullmatch(r"\d{3}-\d{3}-\d{4}", phone) else f'"{phone}" is not 000-000-0000'
+
+
+def email_problem(email: str) -> str:
+    if email.lower().endswith("@cityofranchocordova.org"):
+        return ""
+    return f'"{email}" is not an @cityofranchocordova.org address'
+
+
+def contact_change(key: str, field_name: str, old: str, new: str, source_url: str) -> Change:
+    check = phone_problem if field_name == "phone" else email_problem
+    return Change(
+        file="city_contacts.json",
+        section="contact",
+        entry_id=key,
+        field=field_name,
+        old=old,
+        new=new,
+        source_url=source_url,
+        blocked=check(new),
+    )
+
+
+def compare_contact(key: str, entry: dict, pages: list[tuple[str, str]]) -> Findings:
+    """One contact against the pages, given as (url, text), in the order they are trusted."""
+    findings = Findings()
+    labels = CONTACT_LABELS[key]
+    for url, text in pages:
+        values = find_contact(text, labels)
+        if values is None:
+            continue
+        if values.phone is None:
+            findings.not_found.append(f"contacts.{key}.phone: no phone after the label (kept)")
+        elif values.phone != entry.get("phone"):
+            findings.changes.append(
+                contact_change(key, "phone", entry.get("phone"), values.phone, url)
+            )
+        current_email = entry.get("email", "")
+        if values.email is None:
+            findings.not_found.append(f"contacts.{key}.email: no email after the label (kept)")
+        elif (
+            values.email.lower() != current_email.lower()
+        ):  # same address, other capitals: no change
+            findings.changes.append(contact_change(key, "email", current_email, values.email, url))
+        return findings
+    findings.not_found.append(f'contacts.{key}: label "{labels[0]}" not on the pages (kept)')
+    return findings
+
+
+def check_address(key: str, entry: dict, pages: list[tuple[str, str]]) -> Findings:
+    """The street address is only CHECKED, never written: the file says it in a different form
+    ("City Hall, 2729 Prospect Park Drive, Rancho Cordova, CA 95670") than the page does."""
+    findings = Findings()
+    place = ADDRESS_PLACES.get(key)
+    if not place or "address" not in entry:
+        return findings
+    for url, text in pages:
+        street = find_street_address(text, place)
+        if street is None:
+            continue
+        if street.lower() not in entry["address"].lower():
+            findings.notes.append(
+                f'contacts.{key}.address: {url} says "{street}", the file says '
+                f'"{entry["address"]}": check by hand'
+            )
+        return findings
+    findings.not_found.append(f'contacts.{key}.address: "{place} is located at" not found (kept)')
+    return findings
+
+
+def compare_contacts(contacts: dict, pages: list[tuple[str, str]]) -> Findings:
+    findings = Findings()
+    for key in CONTACT_LABELS:
+        entry = contacts.get("contacts", {}).get(key)
+        if entry is None:
+            continue
+        findings.add(compare_contact(key, entry, pages))
+        findings.add(check_address(key, entry, pages))
     return findings

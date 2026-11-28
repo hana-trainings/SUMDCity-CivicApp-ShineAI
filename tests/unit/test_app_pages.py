@@ -44,7 +44,7 @@ CHAT_PAGES = [
 DISCLAIMER = "Not official SMUD or City software"
 # City chat pages show CITY_CHAT_DISCLAIMER under the input instead (CITY-007).
 CITY_DISCLAIMER = "Not official City of Rancho Cordova software"
-CITY_CHAT_PAGES = [routes.CITY_GREEN]
+CITY_CHAT_PAGES = [routes.CITY_GREEN, routes.CITY_FIX]
 
 
 def html_texts(at: AppTest) -> list[str]:
@@ -102,7 +102,6 @@ def test_home_lists_all_city_tools_as_cards():
 @pytest.mark.parametrize(
     ("path", "feature"),
     [
-        (routes.CITY_FIX, "Report a street problem"),
         (routes.CITY_PERMIT, "Permit helper"),
         (routes.CITY_GRANT, "Grant navigator"),
     ],

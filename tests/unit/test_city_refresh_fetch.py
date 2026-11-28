@@ -1,8 +1,10 @@
 """City refresh tool, fetching (CITY-701). Offline: httpx is mocked, the network is disabled."""
 
 import os
+import shutil
 import time
 from datetime import date
+from pathlib import Path
 
 import httpx
 import pytest
@@ -11,6 +13,7 @@ from scripts import refresh_city_data
 from scripts.city_refresh import fetch
 from scripts.city_refresh.fetch import Page
 
+DATA = Path(__file__).resolve().parents[2] / "data"
 CHART_URL = "https://www.cityofranchocordova.org/home/showpublisheddocument/1/2"
 PAGE = Page(key="permit_chart", url=CHART_URL, file_name="do-i-need-a-permit")
 
@@ -148,15 +151,19 @@ def test_old_saved_copy_needs_resave(tmp_path):
 
 
 def test_missing_page_is_listed_to_save_and_run_continues(tmp_path, no_network, capsys):
-    _save(tmp_path, "forms-and-resources.pdf")
-
-    code = refresh_city_data.main(
+    repo = tmp_path / "repo"
+    shutil.copytree(DATA / "city", repo / "data" / "city")
+    _save(tmp_path, "forms-and-resources.pdf")  # a placeholder, not a readable PDF
+    args = refresh_city_data.parse_args(
         ["--preview", "--saved-only", "--only", "permits", "--sources-dir", str(tmp_path)]
     )
+
+    code = refresh_city_data.run(args, repo_root=repo)
     out = capsys.readouterr().out
 
     assert code == refresh_city_data.EXIT_PAGES_TO_SAVE
-    assert "Save this page" in out
+    assert "## Save this page\n- Open https://www.cityofranchocordova.org" in out
     assert "do-i-need-a-permit.pdf" in out
     assert "showpublisheddocument/18883" in out  # the chart URL comes from permits.json
     assert "forms_page: saved copy forms-and-resources.pdf" in out
+    assert "forms_page: could not read the page" in out  # reported, the run went on

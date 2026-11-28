@@ -59,7 +59,6 @@ EMERGENCY_TEXT = (
 )
 CHOOSE_TEXT = "Which of these is closest to the problem?"
 DESCRIPTION_QUESTION = "Can you describe the problem in a sentence or two?"
-DONE_TEXT = "Thanks! That's everything I need for now."
 YES_WORDS = {"yes", "y", "yeah", "yep", "correct", "right", "that's right", "thats right"}
 NO_WORDS = {"no", "n", "nope", "choose", "choose another", "not right", "that's not right"}
 MIN_DESCRIPTION_WORDS = 3  # shorter first messages ("hi", "pothole") are not a description
@@ -86,6 +85,20 @@ DETAIL_SKIP_WORDS = {"skip", "skip it", "skip this"}
 CONTACT_SKIP_WORDS = DETAIL_SKIP_WORDS | {"no", "no thanks", "none", "nope", "n/a"}
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.IGNORECASE)
 MIN_STREET_LETTERS = 3  # "95670" alone has no street; "Main St 95670" does
+
+REVIEW_TEXT = "Here's your request. Nothing is saved until you tap **Submit request**."
+REVIEW_CHOICES = [
+    Choice(label="Submit request", value="submit"),
+    Choice(label="Edit description", value="edit"),
+    Choice(label="Start over", value="start over"),
+]
+REVIEW_HINT = "When it looks right, tap **Submit request**. You can also edit the description."
+EDIT_QUESTION = "Sure. What should the description say? I'll replace the old one."
+KEEP_CHOICE = Choice(label="Keep the current one", value="keep")
+VERIFY_DEPARTMENT = "City staff will confirm the department"
+SUBMIT_WORDS = {"submit", "submit request", "send", "yes", "looks good", "looks right"}
+EDIT_WORDS = {"edit", "edit description", "change", "change description"}
+RESTART_WORDS = {"start over", "restart"}
 
 
 # ---------- start and photo key ----------
@@ -186,7 +199,7 @@ def next_step(state: ChatState) -> str:
         return "name"
     if "contact" not in fields:
         return "contact"
-    return "done"
+    return "review"
 
 
 def _progress(state: ChatState, step: str) -> str | None:
@@ -219,7 +232,7 @@ def _question(state: ChatState, step: str) -> tuple[str, list[Choice]]:
         return NAME_QUESTION, chips(SKIP)
     if step == "contact":
         return CONTACT_QUESTION, chips(SKIP)
-    return DONE_TEXT, []
+    return REVIEW_HINT, list(REVIEW_CHOICES)  # not reached: review has its own card
 
 
 def _ask_next(state: ChatState, prefix: str = "") -> None:
@@ -227,6 +240,9 @@ def _ask_next(state: ChatState, prefix: str = "") -> None:
     step = next_step(state)
     state.step = step
     state.data["progress"] = _progress(state, step)
+    if step == "review":
+        _show_review(state, prefix)
+        return
     text, options = _question(state, step)
     state.add_assistant(prefix + text, options)
 
@@ -267,6 +283,10 @@ def respond(state: ChatState, text: str) -> None:
         _handle_name(state, text)
     elif step == "contact":
         _handle_contact(state, text)
+    elif step == "review":
+        _handle_review(state, text)
+    elif step == "edit_description":
+        _handle_edit(state, text)
     else:
         _ask_next(state)
 
@@ -409,6 +429,103 @@ def _handle_contact(state: ChatState, text: str) -> None:
         return
     state.fields["contact"] = contact
     _ask_next(state, "Thanks. ")
+
+
+# ---------- review and edit (CITY-105) ----------
+
+
+def department_text(category: FixCategory) -> str:
+    """The department from the data file; unconfirmed ones say City staff will confirm."""
+    if category.department_to_verify:
+        return f"{category.department} ({VERIFY_DEPARTMENT})"
+    return category.department
+
+
+def location_text(fields: dict) -> str:
+    """The place as typed, plus the ZIP when the place didn't already include it."""
+    location = fields.get("location", "")
+    zip_code = fields.get("zip_code") or ""
+    if zip_code and zip_code not in location:
+        return f"{location}, {zip_code}" if location else zip_code
+    return location
+
+
+def contact_text(fields: dict) -> str:
+    parts = [part for part in (fields.get("name"), fields.get("contact")) if part]
+    return ", ".join(parts) if parts else "No contact"
+
+
+def review_rows(state: ChatState) -> list[tuple[str, str]]:
+    """(label, value) rows for the review card, in plain words (doc 02 section 7)."""
+    fields = state.fields
+    category = _category(state)
+    rows: list[tuple[str, str]] = []
+    if category:
+        rows += [("Problem", category.label), ("Department", department_text(category))]
+    rows += [("Description", fields.get("description", "")), ("Where", location_text(fields))]
+    if fields.get("area_note"):
+        rows.append(("City area", fields["area_note"]))
+    for question in category.questions if category else []:
+        answer = fields.get("details", {}).get(question.id)
+        if answer:
+            rows.append((question.text, answer))
+    rows.append(("Contact", contact_text(fields)))
+    return rows
+
+
+def _show_review(state: ChatState, prefix: str = "") -> None:
+    """The review card. Nothing is saved before Submit request (CITY-105 AC3)."""
+    # Only the newest card may use the styled key (Streamlit keys must be unique).
+    for message in state.messages:
+        if message.block and message.block.get("type") == "fix_review":
+            message.block = {**message.block, "type": "fix_review_old"}
+    state.step = "review"
+    state.add_assistant(
+        prefix + REVIEW_TEXT,
+        list(REVIEW_CHOICES),
+        block={
+            "type": "fix_review",
+            "rows": [list(row) for row in review_rows(state)],
+            "has_photo": photo_for_review(state) is not None,
+        },
+    )
+
+
+def _restart(state: ChatState) -> None:
+    """The Start over chip: the same reset as the Start over button, done in place."""
+    fresh = start()  # new photo token, so the photo widget comes back empty
+    state.messages = fresh.messages
+    state.status = fresh.status
+    state.fields = {}
+    state.step = None
+    state.data = fresh.data
+
+
+def _handle_review(state: ChatState, text: str) -> None:
+    norm = _normalize(text)
+    if norm in SUBMIT_WORDS:
+        _submit(state)
+    elif norm in EDIT_WORDS:
+        state.step = "edit_description"
+        state.add_assistant(EDIT_QUESTION, [KEEP_CHOICE])
+    elif norm in RESTART_WORDS:
+        _restart(state)
+    else:
+        state.add_assistant(REVIEW_HINT, list(REVIEW_CHOICES))
+
+
+def _handle_edit(state: ChatState, text: str) -> None:
+    """Replace the description with the user's text (the safety gate already ran on it)."""
+    if _normalize(text) == KEEP_CHOICE.value:
+        _show_review(state, "Okay, I kept it. ")
+        return
+    state.fields["description"] = _clip(text)
+    _show_review(state, "Updated. ")
+
+
+def _submit(state: ChatState) -> None:
+    """Saving the request comes with CITY-106."""
+    state.add_assistant("Saving requests is coming soon.", list(REVIEW_CHOICES))
 
 
 # ---------- photos (CITY-102) ----------

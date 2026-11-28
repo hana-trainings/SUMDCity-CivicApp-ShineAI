@@ -97,7 +97,7 @@ def test_category_without_questions_goes_straight_to_name():
 def test_name_and_contact_can_be_skipped():
     state = talk(at_location(), "Main St 95670", "Skip", "Skip", "Skip", "Skip")
     assert state.fields["name"] == "" and state.fields["contact"] == ""
-    assert state.step == "done"
+    assert state.step == "review"
 
 
 @pytest.mark.parametrize(

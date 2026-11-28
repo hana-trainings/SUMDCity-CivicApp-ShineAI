@@ -33,7 +33,8 @@ chat_panel(
     fix_chat.start,
     fix_chat.respond,
     placeholder="Describe the problem and where it is",
-    render_block=render_block,
+    # Late lookup, so the review card always shows the current in-memory photo.
+    render_block=lambda block: render_block(block, photo=fix_chat.photo_for_review(state)),
     uses_llm=False,  # typed reports are rule-based; photos explain when OpenAI is missing
     disclaimer=CITY_CHAT_DISCLAIMER,
 )

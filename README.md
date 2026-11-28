@@ -97,3 +97,10 @@ Look and feel: `docs/requirements/02-ui-ux-requirements.md`.
 4. `ruff check .` and `python -m pytest tests/unit -q` must pass before you open a PR.
 
 See `CLAUDE.md` for the team rules.
+
+## Claude Code skills (optional)
+
+`CLAUDE.md` refers to three Claude Code skills: `developing-with-streamlit`,
+`supabase-postgres-best-practices` and `ui-ux-pro-max`. They are written by other people, so
+they are **not** included in this repo. `skills-lock.json` lists where each one comes from;
+install them into `.claude/skills/` (git-ignored) if you want Claude Code to use them.

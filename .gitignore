@@ -15,6 +15,9 @@ env/
 # Demo case files written at runtime (contain names and phone numbers)
 data/submitted_cases/case_*.json
 
+# Third-party Claude Code skills: install locally (sources in skills-lock.json), don't republish
+.claude/skills/
+
 # Reports written by trainer scripts
 scripts/output/
 

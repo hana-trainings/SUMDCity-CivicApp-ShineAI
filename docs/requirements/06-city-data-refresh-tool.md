@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Planned.** Stories **CITY-701 to CITY-705**, built by the trainer (work planner Phase 2) |
+| **Status** | **Built** (CITY-701 to 704, 2026-11-28; CITY-705 waste refresh still optional). Usage, exit codes and the extra exit code 4 (uncommitted `data/city/` changes) in `scripts/README.md` |
 | **Audience** | Trainer (builds and runs the tool); students reading it as an example |
 | **Related docs** | [04 City Features](04-city-features.md) · [05 SMUD Data Refresh Tool](05-smud-data-refresh-tool.md) (same ideas) · [03 Non-functional](03-non-functional-requirements.md) · [`data/README.md`](../../data/README.md) |
 | **Research** | 2026-11-27: cityofranchocordova.org answered **HTTP 403 "Access Denied"** (CDN bot protection) to every automated request, including `robots.txt` |

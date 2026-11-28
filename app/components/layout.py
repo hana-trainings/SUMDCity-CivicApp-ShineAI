@@ -25,19 +25,44 @@ DISCLAIMER_LINES = (
     "Estimates and preliminary eligibility only.",
     "Reports are saved on this computer for the demo and are **not** sent to SMUD.",
 )
+# One line under the chat input, like "ChatGPT can make mistakes" (doc 02 section 7).
+CHAT_DISCLAIMER = (
+    "Educational demo. Not official SMUD or City software. "
+    "Estimates only; reports aren't sent to SMUD."
+)
+# Set during a run when a chat page already showed CHAT_DISCLAIMER, so the shell skips
+# the big footer box (it would otherwise appear between the chat and the input).
+_DISCLAIMER_SHOWN_KEY = "_chat_disclaimer_shown"
 
 
 def app_header(section: Section) -> None:
-    """Navy band at the top of every page: app name + section."""
+    """Gradient band at the top of every page: app name + section."""
     with st.container(key="site_header"):
         st.html(
-            f'<p class="ca-brand">{APP_NAME}</p>'
+            f'<p class="ca-brand">{APP_NAME}<span class="ca-brand-dot"> &#9679;</span></p>'
             f'<p class="ca-section">{escape(SECTION_LABELS[section])}</p>'
         )
 
 
+def start_page() -> None:
+    """Called by the shell before each page runs."""
+    st.session_state[_DISCLAIMER_SHOWN_KEY] = False
+
+
+def chat_disclaimer() -> None:
+    """The one-line disclaimer under a chat input. Replaces the footer box on chat pages."""
+    st.html(f'<p class="ca-chat-disclaimer">{escape(CHAT_DISCLAIMER)}</p>')
+    st.session_state[_DISCLAIMER_SHOWN_KEY] = True
+
+
+def page_footer() -> None:
+    """Called by the shell after each page: the full disclaimer, unless a chat showed it."""
+    if not st.session_state.get(_DISCLAIMER_SHOWN_KEY):
+        disclaimer_footer()
+
+
 def page_header(title: str, subtitle: str, icon: str, section: Section) -> None:
-    """Icon tile + title + one-line subtitle, with the section's accent stripe."""
+    """Compact title row: icon, title with the section's accent bar, one-line subtitle."""
     with st.container(key=f"page_header_{section}"):
         st.title(title, icon=icon, anchor=False)
         st.caption(subtitle)

@@ -1,45 +1,48 @@
-# Theme from docs/requirements/02-ui-ux-requirements.md section 10 (doc 02 tokens win).
+# Theme from docs/requirements/02-ui-ux-requirements.md section 10 ("Civic blue + amber").
 # Change colors there first, then here. Contrast of every pair is listed in doc 02 section 3.2.
 
 [theme]
 base = "light"
-primaryColor = "#0369A1"            # primary: buttons, links, active chip
-linkColor = "#0369A1"
-backgroundColor = "#F8FAFC"         # bg
-secondaryBackgroundColor = "#FFFFFF" # surface
+primaryColor = "#2563EB"            # primary: buttons, links, chips, your chat bubble (5.2:1)
+linkColor = "#2563EB"
+backgroundColor = "#FFFFFF"         # page: clean white, like modern chat apps
+secondaryBackgroundColor = "#F8FAFC" # surface-muted: inputs and widget fills
 textColor = "#0F172A"               # ink
 borderColor = "#8392A6"             # border-control: 3.2:1 so inputs are visible (WCAG 1.4.11)
 font = "'Atkinson Hyperlegible':https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
 baseFontSize = 16
-headingFontSizes = ["32px", "24px", "20px", "16px", "14px", "14px"]
+headingFontSizes = ["30px", "24px", "20px", "16px", "14px", "14px"]
 headingFontWeights = [700, 700, 700, 700, 700, 700]
-baseRadius = "8px"
+baseRadius = "10px"
+buttonRadius = "999px"              # pill buttons and chips feel modern and friendly
 metricValueFontWeight = 700
 linkUnderline = false
 
 # Named colors used by st.badge / :color[...] markdown
-redColor = "#B91C1C"                # danger
-orangeColor = "#B45309"             # warning
-yellowColor = "#B45309"
-greenColor = "#047857"              # success
-blueColor = "#0369A1"               # primary
+redColor = "#DC2626"                # danger
+orangeColor = "#B45309"             # warning text
+yellowColor = "#F59E0B"             # accent amber (fills only, with dark text)
+yellowTextColor = "#92400E"
+greenColor = "#059669"              # success fill
+greenTextColor = "#047857"          # success text (5.5:1)
+blueColor = "#2563EB"               # primary
 violetColor = "#4338CA"             # accent-city
 grayColor = "#475569"               # text-muted
 
-chartCategoricalColors = ["#0369A1", "#0F766E", "#475569", "#B45309", "#4338CA", "#B91C1C"]
-dataframeHeaderBackgroundColor = "#F1F5F9"
-dataframeHeaderTextColor = "#0F172A"
+chartCategoricalColors = ["#2563EB", "#0D9488", "#475569", "#D97706", "#7C3AED", "#DC2626"]
+dataframeHeaderBackgroundColor = "#EFF6FF"
+dataframeHeaderTextColor = "#1E3A8A"
 dataframeBorderColor = "#E2E8F0"
 
-# Navy sidebar: a FULL color set so menu text keeps contrast on the dark background.
+# Deep navy sidebar: a FULL color set so menu text keeps contrast on the dark background.
 [theme.sidebar]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
+backgroundColor = "#0B1F3A"
+secondaryBackgroundColor = "#13294B"
 textColor = "#E2E8F0"
-linkColor = "#7DD3FC"
-primaryColor = "#7DD3FC"
-borderColor = "#334155"
-codeBackgroundColor = "#1E293B"
+linkColor = "#93C5FD"
+primaryColor = "#93C5FD"
+borderColor = "#1E3A5F"
+codeBackgroundColor = "#13294B"
 codeTextColor = "#E2E8F0"
 
 [client]

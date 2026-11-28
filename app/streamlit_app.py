@@ -20,7 +20,7 @@ if str(REPO_ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402  (must come after the sys.path line above)
 
-from app.components.layout import APP_NAME, app_header, disclaimer_footer  # noqa: E402
+from app.components.layout import APP_NAME, app_header, page_footer, start_page  # noqa: E402
 from app.components.style import inject_styles  # noqa: E402
 from app.config import routes  # noqa: E402
 
@@ -54,5 +54,6 @@ for group, section, path, title, icon in PAGES:
 
 current_page = st.navigation(navigation, position="sidebar")
 app_header(section_by_path.get(current_page.url_path, "home"))  # type: ignore[arg-type]
+start_page()
 current_page.run()
-disclaimer_footer()
+page_footer()  # full disclaimer box, unless a chat page already showed its one-line version

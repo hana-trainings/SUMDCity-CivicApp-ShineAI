@@ -35,9 +35,9 @@
 
 ### 3.1 Style
 
-**Minimal / Swiss, civic flavor:** white cards on a very light slate page, a deep navy sidebar, one blue for actions, clear type hierarchy, sharp but soft shadows, no decorative imagery.
+**"Civic blue + amber" (chosen by the trainer, 2026-11-27):** a clean white page, a deep navy-to-blue gradient header band, one bright blue for actions and your chat bubbles, warm amber accents for highlights, soft shadows, open chat layout like claude.ai / ChatGPT. Energetic but trustworthy.
 
-**Avoid (from the design-system output):** ornate decoration, low contrast, motion effects, purple or pink "AI" gradients, emoji used as icons.
+**Avoid:** ornate decoration, low contrast, heavy motion, purple or pink "AI" gradients, emoji used as icons, gradients anywhere except the header band and the soft Home hero tint.
 
 ### 3.2 Color tokens
 
@@ -45,25 +45,26 @@ Use token names in code comments and CSS. Never type a new hex value in a page.
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
-| `ink` | `#0F172A` | Body text, sidebar background, header band | 17.1:1 on `bg` |
-| `text-muted` | `#475569` | Captions, secondary text, chart "benchmark" bars | 7.6:1 on white |
-| `bg` | `#F8FAFC` | Page background | — |
-| `surface` | `#FFFFFF` | Cards, chat panel, inputs | — |
-| `surface-muted` | `#F1F5F9` | Disclaimer strip, read-only summary rows | — |
+| `ink` | `#0F172A` | Body text | 17.9:1 on white |
+| `text-muted` | `#475569` | Captions, secondary text, chat disclaimer, chart "similar homes" bars | 7.6:1 on white |
+| `page` | `#FFFFFF` | Page background, cards | — |
+| `surface-muted` | `#F8FAFC` | Inputs, widget fills, disclaimer box | — |
 | `border-subtle` | `#E2E8F0` | Card borders (decorative) | — |
 | `border-control` | `#8392A6` | Input and widget borders (must be ≥ 3:1) | 3.2:1 on white |
-| `primary` | `#0369A1` | Buttons, links, active chip, focus ring | 5.9:1 on white; white text on it 5.9:1 |
-| `primary-dark` | `#075985` | Text on `primary-tint` | 6.6:1 on tint |
-| `primary-tint` | `#E0F2FE` | Selected chip background, info highlight | — |
-| `success` / `success-bg` | `#047857` / `#ECFDF5` | Case submitted, "below average" good news | 5.2:1 on its bg |
-| `warning` / `warning-bg` | `#B45309` / `#FFFBEB` | Estimate labels, "above average", out-of-territory | 4.8:1 on its bg |
-| `danger` / `danger-bg` | `#B91C1C` / `#FEF2F2` | Emergency panel, blocking errors | 5.9:1 on its bg; white on `danger` 6.5:1 |
-| `accent-smud` | `#0F766E` | SMUD section accent (card top stripe, icon tile) | 5.5:1 on white |
-| `accent-city` | `#4338CA` | City section accent | 7.9:1 on white |
+| `primary` | `#2563EB` | Buttons, links, chips, your chat bubble, focus ring | 5.2:1 on white; white text on it 5.2:1 |
+| `primary-dark` | `#1E40AF` | Text on `primary-tint`, header gradient end | 7.2:1 on `#DBEAFE` |
+| `primary-tint` | `#EFF6FF` / `#DBEAFE` | Hero tint, amount chips, table headers | — |
+| `header-gradient` | `#0B1F3A` → `#1E3A8A` → `#1E40AF` | App header band only (white text ≥ 8.7:1; subtitle `#BFDBFE` 6.1:1) | — |
+| `accent-amber` | `#F59E0B` (fill) / `#92400E` (text on `#FEF3C7`) | Brand dot, Estimate/Preliminary chips, highlights. **Never as text on white** (2.2:1) | 6.4:1 text on its tint |
+| `success` | `#047857` text · `#059669` fill · `#ECFDF5` bg | Case submitted, good news | 5.5:1 text on white |
+| `warning` | `#B45309` / `#FFFBEB` | "Above average", out-of-territory notes | 4.8:1 on its bg |
+| `danger` | `#DC2626` · `#991B1B` text on `#FEF2F2` | Emergency panel, blocking errors | 4.8:1 on white; 7.6:1 text on its bg |
+| `accent-smud` | `#0D9488` | SMUD section stripe (cards, page header bar) — decoration only | 3.7:1 on white |
+| `accent-city` | `#4338CA` | City section stripe | 7.9:1 on white |
 
-**Sidebar (navy) set:** background `#0F172A`, secondary `#1E293B`, text `#E2E8F0` (14.5:1), muted `#94A3B8` (7.0:1), active/primary `#7DD3FC` (10.7:1), border `#334155`.
+**Sidebar (deep navy) set:** background `#0B1F3A`, secondary `#13294B`, text `#E2E8F0` (13.4:1), active/link `#93C5FD` (9.2:1), border `#1E3A5F`.
 
-**Chart colors (categorical, in this order):** `#0369A1` (you), `#0F766E` (ZIP average), `#475569` (similar homes), `#B45309` (service area), `#4338CA`, `#B91C1C`. All are ≥ 3:1 on white.
+**Chart colors (categorical, in this order):** `#2563EB` (you), `#0D9488` (ZIP average), `#475569` (similar homes), `#D97706` (service area), `#7C3AED`, `#DC2626`. All are ≥ 3:1 on white.
 
 Light theme only for the first release. Dark theme is out of scope.
 
@@ -72,7 +73,7 @@ Light theme only for the first release. Dark theme is out of scope.
 | Item | Value |
 |---|---|
 | Font | **Atkinson Hyperlegible** (Google Fonts, weights 400 and 700) for body and headings. Built for readability; recommended for government and accessibility-critical sites. Falls back to the system sans-serif offline |
-| Scale | H1 32px/700 · H2 24px/700 · H3 20px/700 · body 16px/400 · small 14px. **Nothing below 14px** |
+| Scale | H1 30px/700 · H2 24px/700 · H3 20px/700 · body 16px/400 · small 14px. **Nothing below 14px** |
 | Line height | 1.5 for body text |
 | Numbers | Money, kWh, case IDs use `font-variant-numeric: tabular-nums` (set in `style.py` for `ca-num`) so columns line up |
 | Case ID | Shown in monospace (`st.code` or `ca-mono`) so it is easy to read aloud and copy |
@@ -83,9 +84,9 @@ Light theme only for the first release. Dark theme is out of scope.
 | Item | Value |
 |---|---|
 | Spacing scale | 4, 8, 12, 16, 24, 32, 48 px. Card padding 16 px (mobile) / 24 px (desktop). Gap between cards 16 px |
-| Radius | Controls and chips 8 px (`baseRadius`) · cards and panels 12 px · pills fully rounded |
-| Shadow (one level only) | `0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.10)` on cards. No other shadows |
-| Section stripe | 4 px top border in the section accent on module cards and page headers |
+| Radius | Inputs 10 px (`baseRadius`) · buttons and chips fully rounded (`buttonRadius`) · cards and panels 14 px · chat bubbles 18 px |
+| Shadow | Cards: `0 1px 2px rgba(15,23,42,.05), 0 4px 12px rgba(15,23,42,.06)`. Header band and your chat bubble: a soft blue glow. No other shadows |
+| Section stripe | 4 px top border in the section accent on module cards; 5 px left bar on page headers |
 
 ### 3.5 Icons
 
@@ -118,9 +119,6 @@ Three layers, in this order. Use the first layer that can do the job.
 | **3. Components** | Reusable functions that draw a piece of UI | `app/components/*.py` | Pages call components. **Pages never contain CSS, `<style>` or inline `style=`** |
 
 **Forbidden:** targeting Streamlit's internal classes or test IDs (`.css-…`, `.e1…`, `[data-testid=…]`, `.block-container`, `.stButton`), `!important`, unsafe HTML with user text (always escape user input, NFR-SEC-05), CSS in `app/views`.
-
-**One approved exception:** `[class*="st-key-msg-"] [data-testid="stChatMessage"] { background: transparent; }` in `style.py`, so our question/answer bubble colors (§7) show through Streamlit's default grey. It only clears a background inside our own keyed wrappers; if a Streamlit upgrade breaks it, bubbles fall back to the default look, nothing else. Do not add more.
-
 Why: internal class names change between Streamlit releases and break silently. Keyed containers are a stable public feature, so the look survives upgrades.
 
 Key naming: `snake_case` for one-off containers (`site_header`, `emergency_panel`) and `kind-variant-id` for repeated ones (`card-smud-bill`, `program-ev_charger_rebate`). Use `[class*="st-key-card-"]` selectors for repeated ones.
@@ -129,12 +127,12 @@ Key naming: `snake_case` for one-off containers (`site_header`, `emergency_panel
 
 | Component | Function (suggested) | Look | Used on |
 |---|---|---|---|
-| **App header band** | `render_app_header(section)` | Navy band (`ink`), white app name + small section label ("SMUD" / "Rancho Cordova"), 12 px radius, 16–24 px padding | Every page (CORE-01) |
-| **Page header** | `render_page_header(title, subtitle, icon, section)` | Icon tile (40 px, accent tint) + H1 + one-line muted subtitle, accent stripe | Every page |
+| **App header band** | `app_header(section)` | `header-gradient` band, white app name with an amber dot, `#BFDBFE` section label ("SMUD" / "Rancho Cordova"), 14 px radius, soft blue glow | Every page (CORE-01) |
+| **Page header** | `page_header(title, subtitle, icon, section)` | Compact: icon + H1 + one-line muted subtitle, 5 px left bar in the section accent, no card | Every page |
 | **Module card** | `module_card(title, desc, icon, page, section, badge=None)` | White card, accent top stripe, icon tile, title, one line, full-width secondary button "Open" or "Coming soon" badge | Home |
 | **Safety strip** | `safety_strip()` | `danger-bg`, left 6 px `danger` border, `warning` icon, "Power line down or sparking? Stay 35 ft away and call 911." + link | Home, Report Issue intro |
-| **Chat panel** | `chat_panel(module_key, handler, suggestions, placeholder)` | Native `st.chat_message` with assistant/user avatars (§3.5), chips under the latest assistant message, `st.chat_input` pinned at bottom, "Start over" tertiary button at top-right of panel, progress caption | All SMUD modules (CORE-06) |
-| **Quick-reply chips** | inside chat panel, `st.pills` | Rounded, `primary-tint` when selected, max ~6 per row; "Skip" and "I don't know" chips use neutral style | Enum steps |
+| **Chat panel** | `chat_panel(module_key, start, respond, placeholder=, render_block=, uses_llm=)` | Open layout (§7): Start over + progress caption, borderless auto-scrolling conversation (assistant = avatar + plain text; you = blue bubble on the right), chips, input in the page flow, one-line disclaimer | All SMUD modules (CORE-06) |
+| **Quick-reply chips** | inside chat panel, `st.pills` | Pill-shaped, `primary` when selected; multi-select steps add a primary "Send" button | Enum steps |
 | **Confirm card** | `confirm_card(rows)` | White card, `primary` left border, title "Please check your report", two-column label/value rows (labels muted), chips "Submit report" (primary) and "Change something" | Report Issue |
 | **Case receipt** | `case_receipt(case)` | `success-bg` card, `check_circle`, "Report saved", case ID large monospace with copy, timestamp, official form link button, demo disclaimer | Report Issue |
 | **Emergency panel** | `emergency_panel(kind)` | Full-width `danger-bg` card, 6 px `danger` left border, H2 "Stay safe: move at least 35 feet away", numbered instructions, phone list as large tappable `tel:` links (≥ 44 px high, 911 first and bold), official links, "Start over" | Report Issue (replaces the chat input) |
@@ -142,8 +140,8 @@ Key naming: `snake_case` for one-off containers (`site_header`, `emergency_panel
 | **Comparison chart** | `bill_comparison_chart(data)` | Horizontal bars, chart palette §3.2, labeled values, no gridline clutter, "You" bar first | Bill |
 | **Program card** | `program_card(program)` | White card, name, amount range chip (`$min–$max`), **Preliminary** warning chip, 2–3 eligibility bullets, expander "How to apply" (steps, documents, deadline), link button "Official page" with `open_in_new` | Incentive Finder |
 | **Search result row** | `search_hit(hit)` | Title link, one-line snippet, muted "smud.org" source label | Incentive Finder, Live search |
-| **Estimate label** | `estimate_note(text)` | Small `warning` chip "Estimate" or "Preliminary" + caption | All results |
-| **Disclaimer footer** | `disclaimer_footer()` | `surface-muted` strip, 14 px muted text, `info` icon, three demo lines from §9.3 | Every page bottom |
+| **Estimate label** | `estimate_note(text)` | Small amber chip (`#FEF3C7` fill, `#92400E` text) "Estimate" or "Preliminary" + caption | All results |
+| **Disclaimer footer** | `page_footer()` / `disclaimer_footer()` | `surface-muted` box, 14 px muted text, `info` icon, three lines from §9.3. Skipped on chat pages, which show `chat_disclaimer()` under the input | Pages without chat |
 | **Setup needed card** | `setup_needed(missing)` | Neutral card with `settings` icon, names the missing setting and the steps to fix it | When `OPENAI_API_KEY` is missing |
 | **Coming soon panel** | `coming_soon(title, link=None)` | Muted card, `schedule` icon, one line, optional official link | City pages, pole graffiti |
 | **Data vintage caption** | `data_vintage()` | `st.caption` "Data last updated: Jul 14, 2026" | Home, results |
@@ -184,8 +182,10 @@ Home uses a two-column card grid (stacks to one column on phones).
 
 | Rule | Requirement |
 |---|---|
-| Transcript | Messages sit in a fixed-height scroll box (`TRANSCRIPT_HEIGHT` in `chat.py`) that auto-scrolls to the newest message; chips sit right under it, above the input, so the latest question and its answers are always on screen without scrolling the page |
-| Question vs answer | Assistant messages: white card, 4 px `primary` left edge, left side. User messages: `primary-tint` bubble with a light-blue border, right side. Position AND color differ (never color alone) |
+| Layout | Open, like claude.ai / ChatGPT. Top to bottom: Start over · conversation · chips · input · one-line disclaimer. **No box** around the conversation |
+| Transcript | A borderless area that auto-scrolls to the newest message. Once the conversation is long enough to scroll it has a fixed height (`TRANSCRIPT_HEIGHT` in `chat.py`); a short one (just the greeting) uses its natural height, so there is no empty gap |
+| Question vs answer | Assistant replies: plain text with the assistant avatar, no bubble, left side (reads like an article; result cards render inside). Your messages: solid `primary` bubble with white text, right side, no avatar, shown as escaped plain text. Position AND color differ (never color alone) |
+| Input and disclaimer | The input sits in the page flow (inside a container, not pinned) so the one-line disclaimer (`CHAT_DISCLAIMER`) can sit right under it; chat pages skip the big footer box |
 | Greeting | Assistant speaks first: one friendly sentence on what it can do + suggestion chips (the demo starters in doc 01) |
 | One question per turn | Max 2–3 short sentences per assistant message; one question, ending in "?" |
 | Chips | Every enum, yes/no, skip and confirm step offers chips. Typing still works. A chip click is the same as typing that answer |
@@ -249,78 +249,28 @@ Friendly, calm, short. "Thanks! What kind of light is it?" Not "Please specify t
 - Same words everywhere: *Estimate*, *Preliminary*, *Report*, *Case number*.
 - All copy and examples must be suitable for all ages (training groups may include minors).
 
-### 9.3 Disclaimers (exact text, shown in the footer and on every result)
+### 9.3 Disclaimers (exact text)
+Pages without chat (Home, City) show the full footer box:
 - "Educational prototype for SMUD demonstration and cohort learning. Not official SMUD or City software."
 - "Estimates and preliminary eligibility only."
 - "Reports are saved on this computer for the demo and are **not** sent to SMUD."
 
-## 10. Theme configuration (`.streamlit/config.toml`)
+Chat pages show one line under the input instead (`CHAT_DISCLAIMER` in `layout.py`):
+"Educational demo. Not official SMUD or City software. Estimates only; reports aren't sent to SMUD."
+Results still carry their own Estimate / Preliminary label.
 
-CORE-07 must set at least the following (values from §3):
+## 10. Theme configuration and stylesheet
 
-```toml
-[theme]
-base = "light"
-primaryColor = "#0369A1"
-linkColor = "#0369A1"
-backgroundColor = "#F8FAFC"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-borderColor = "#8392A6"
-font = "'Atkinson Hyperlegible':https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
-baseFontSize = 16
-headingFontSizes = ["32px", "24px", "20px", "16px", "14px", "14px"]
-headingFontWeights = [700, 700, 700, 700, 700, 700]
-baseRadius = "8px"
-metricValueFontWeight = 700
-linkUnderline = false
+The tokens in §3 are implemented in exactly two files. They are the reference; this document
+does not copy them, so the two can't drift apart.
 
-redColor = "#B91C1C"
-orangeColor = "#B45309"
-yellowColor = "#B45309"
-greenColor = "#047857"
-blueColor = "#0369A1"
-violetColor = "#4338CA"
-grayColor = "#475569"
+| File | What it holds |
+|---|---|
+| `.streamlit/config.toml` | Theme: primary, page and surface colors, font, radii, named badge colors, chart and table colors, the deep navy sidebar set. Each line names its token |
+| `app/components/style.py` | The shared CSS: header gradient, page header bar, cards, chat bubbles, chips, emergency panel, receipt, disclaimer. Keyed selectors only (§4) |
 
-chartCategoricalColors = ["#0369A1", "#0F766E", "#475569", "#B45309", "#4338CA", "#B91C1C"]
-dataframeHeaderBackgroundColor = "#F1F5F9"
-dataframeHeaderTextColor = "#0F172A"
-dataframeBorderColor = "#E2E8F0"
-
-[theme.sidebar]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
-textColor = "#E2E8F0"
-linkColor = "#7DD3FC"
-primaryColor = "#7DD3FC"
-borderColor = "#334155"
-codeBackgroundColor = "#1E293B"
-codeTextColor = "#E2E8F0"
-
-[client]
-showErrorDetails = "none"
-toolbarMode = "minimal"
-```
-
-Starter for `style.py` (extend only with keyed selectors):
-
-```css
-[class*="st-key-card-"], .st-key-confirm_card, .st-key-hero {
-  background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
-  padding: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.10);
-}
-[class*="st-key-card-smud-"] { border-top: 4px solid #0F766E; }
-[class*="st-key-card-city-"] { border-top: 4px solid #4338CA; }
-.st-key-site_header { background: #0F172A; border-radius: 12px; padding: 16px 24px; }
-.st-key-site_header p, .st-key-site_header h1 { color: #FFFFFF; }
-.st-key-emergency_panel { background: #FEF2F2; border-left: 6px solid #B91C1C; border-radius: 12px; padding: 24px; }
-.st-key-case_receipt { background: #ECFDF5; border-left: 6px solid #047857; border-radius: 12px; padding: 24px; }
-.st-key-disclaimer { background: #F1F5F9; border-radius: 8px; padding: 12px 16px; }
-.ca-num  { font-variant-numeric: tabular-nums; }
-.ca-tel  { display: inline-block; min-height: 44px; line-height: 44px; font-size: 20px; font-weight: 700; color: #B91C1C; }
-@media (max-width: 640px) { [class*="st-key-card-"], .st-key-emergency_panel { padding: 16px; } }
-```
+To change a color: update the §3.2 table (with its contrast ratio), then `config.toml` or
+`style.py`. Check contrast with the snippet in the PR checklist (§12).
 
 ## 11. Accessibility and responsiveness
 
@@ -348,8 +298,9 @@ Starter for `style.py` (extend only with keyed selectors):
 | Constraint | What we do instead |
 |---|---|
 | No true top navigation bar | Navy sidebar + app header band component |
-| Chat bubbles can't be restyled safely (internal classes) | Wrap each message in a keyed container and style the wrapper; one documented exception clears the inner grey fill (§4) |
-| The page does not scroll to new content after a rerun | Transcript in a fixed-height container with `autoscroll=True` (§7) |
+| Chat bubbles can't be restyled safely (internal classes) | Your messages don't use `st.chat_message` at all: a keyed container styled in `style.py`. Assistant messages keep Streamlit's plain look |
+| The page does not scroll to new content after a rerun | Transcript in a container with `autoscroll=True` and a fixed height once it is long (§7) |
+| A top-level `st.chat_input` is pinned to the screen bottom, so later content lands between chat and input | Put the input inside a container (page flow) and draw the disclaimer after it (§7) |
 | Every interaction reruns the script | Keep chat state in `st.session_state`; chips via `st.pills` |
 | `layout` is set once per app | One `centered` layout for all pages |
 | Hover-only effects aren't reliable on touch | Never hide information behind hover |

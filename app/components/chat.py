@@ -13,19 +13,21 @@ A module page needs only this:
                            message, so respond must not add it again.
 - render_block(block)     draws rich content (results, receipts) under a message.
 
-The panel draws the transcript, the chips under the latest assistant message, the input
-and a Start over button. When state.status == "emergency" the input and chips are hidden
-(source 6.3.1): only the emergency content and Start over remain.
+Layout, top to bottom (open style like claude.ai / ChatGPT):
+  Start over | conversation (scrolls, follows the newest message) | chips | input | one-line
+  disclaimer. When state.status == "emergency" the input and chips are hidden
+  (source 6.3.1): only the emergency content and Start over remain.
 """
 
 import traceback
 from collections.abc import Callable
+from html import escape
 from typing import Any
 
 import streamlit as st
 
-from app.components.layout import setup_needed
-from app.models.chat import ChatState
+from app.components.layout import chat_disclaimer, setup_needed
+from app.models.chat import ChatMessage, ChatState
 from app.services import llm
 from app.utils.log import get_logger
 
@@ -36,11 +38,10 @@ RespondFn = Callable[[ChatState, str], None]
 BlockRenderer = Callable[[dict[str, Any]], None]
 
 ASSISTANT_AVATAR = ":material/support_agent:"
-USER_AVATAR = ":material/person:"
 ERROR_REPLY = "Something went wrong on my side. Please try again, or press **Start over**."
-# Height of the scrolling transcript in pixels. Leaves room for the header, chips and
-# input on a laptop screen; results inside the box scroll with the conversation.
-TRANSCRIPT_HEIGHT = 520
+# Height of the conversation area in pixels. It has no border, so it reads as part of the
+# page; a fixed height is what lets Streamlit keep the newest message in view.
+TRANSCRIPT_HEIGHT = 500
 
 
 def get_state(module_key: str, start: StartFn) -> ChatState:
@@ -69,28 +70,48 @@ def send(state: ChatState, shown_text: str, respond: RespondFn, value: str | Non
         state.add_assistant(ERROR_REPLY)
 
 
+def _draw_user_message(index: int, message: ChatMessage) -> None:
+    """Your message: a blue bubble on the right, no avatar (styled by key in style.py).
+
+    Drawn as escaped plain text (st.html) instead of st.markdown: the user typed it, so we
+    never interpret it as markdown, and it avoids markdown's spacing that clipped the bubble.
+    """
+    with st.container(key=f"msg-user-{index}"):
+        st.html(f'<p class="ca-user-text">{escape(message.content)}</p>')
+
+
+def _draw_assistant_message(message: ChatMessage, render_block: BlockRenderer | None) -> None:
+    """The assistant's reply: plain text with an avatar, no bubble, like an article."""
+    with st.chat_message("assistant", avatar=ASSISTANT_AVATAR):
+        if message.content:
+            st.markdown(message.content)
+        if message.block and render_block:
+            render_block(message.block)
+
+
+def _needs_scrolling(state: ChatState) -> bool:
+    """Rough guess: more than ~5 short messages, or any result block, overflows the area."""
+    size = sum(5 if message.block else 1 for message in state.messages)
+    return size > 5
+
+
 def _draw_messages(
     module_key: str, state: ChatState, render_block: BlockRenderer | None
 ) -> None:
-    """The transcript, in a scroll box that follows the newest message.
+    """The conversation, in a borderless area that follows the newest message.
 
-    Why a fixed-height box? Streamlit does not scroll the PAGE after a rerun, so new answers
-    (and the quick-reply chips) ended up below the screen. A container with a height and
-    autoscroll=True always shows its bottom, and the chips sit right under it.
-    Each message gets a keyed wrapper (msg-user-N / msg-assistant-N) so style.py can tell
-    questions and answers apart (doc 02 section 7).
+    Why a fixed height? Streamlit does not scroll the PAGE after a rerun, so new answers
+    ended up below the screen. A container with a height and autoscroll=True always shows
+    its newest content. border=False keeps the open, box-free look. A short conversation
+    (just the greeting) uses its natural height so there is no big empty gap.
     """
-    with st.container(height=TRANSCRIPT_HEIGHT, autoscroll=True, key=f"chat_box_{module_key}"):
+    height = TRANSCRIPT_HEIGHT if _needs_scrolling(state) else "content"
+    with st.container(height=height, border=False, autoscroll=True, key=f"chat_box_{module_key}"):
         for index, message in enumerate(state.messages):
-            avatar = ASSISTANT_AVATAR if message.role == "assistant" else USER_AVATAR
-            with (
-                st.container(key=f"msg-{message.role}-{index}"),
-                st.chat_message(message.role, avatar=avatar),
-            ):
-                if message.content:
-                    st.markdown(message.content)
-                if message.block and render_block:
-                    render_block(message.block)
+            if message.role == "user":
+                _draw_user_message(index, message)
+            else:
+                _draw_assistant_message(message, render_block)
 
 
 def _chip_answer(module_key: str, state: ChatState) -> tuple[str, str] | None:
@@ -110,7 +131,9 @@ def _chip_answer(module_key: str, state: ChatState) -> tuple[str, str] | None:
             format_func=lambda i: choices[i].label,
             key=key,
         )
-        if st.button("Send", key=f"{key}_send", icon=":material/send:", disabled=not picked):
+        if st.button(
+            "Send", key=f"{key}_send", icon=":material/send:", type="primary", disabled=not picked
+        ):
             labels = ", ".join(choices[i].label for i in picked)
             values = ", ".join(choices[i].value for i in picked)
             return labels, values
@@ -158,10 +181,16 @@ def chat_panel(
     _draw_messages(module_key, state, render_block)
 
     if state.status == "emergency":
+        chat_disclaimer()
         return state  # safety first: no more normal intake until Start over
 
-    chip = _chip_answer(module_key, state)
-    typed = st.chat_input(placeholder, key=f"{module_key}_input", submit_mode="disable")
+    with st.container(key=f"chips_{module_key}"):
+        chip = _chip_answer(module_key, state)
+    # Inside a container, st.chat_input sits in the page flow instead of being pinned to
+    # the bottom of the screen, so the one-line disclaimer can go right under it.
+    with st.container(key=f"chat_input_bar_{module_key}"):
+        typed = st.chat_input(placeholder, key=f"{module_key}_input", submit_mode="disable")
+    chat_disclaimer()
 
     if typed:
         send(state, typed, respond)

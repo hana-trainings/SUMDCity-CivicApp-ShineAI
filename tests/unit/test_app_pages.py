@@ -28,12 +28,36 @@ def run_page(path: str) -> AppTest:
     return at
 
 
+CHAT_PAGES = [
+    routes.SMUD_BILL,
+    routes.SMUD_ISSUE,
+    routes.SMUD_INCENTIVES,
+    routes.SMUD_INCENTIVES_LIVE,
+    routes.SMUD_EQUIPMENT,
+]
+DISCLAIMER = "Not official SMUD or City software"
+
+
+def html_texts(at: AppTest) -> list[str]:
+    """Text of st.html elements (the chat page disclaimer line is one)."""
+    return [element.proto.body for element in at.get("html")]
+
+
 @pytest.mark.parametrize("path", ALL_PAGES)
 def test_page_renders(path):
     at = run_page(path)
     assert not at.exception, at.exception
-    # Every page shows the demo disclaimer footer (doc 02 section 9.3).
-    assert any("Not official SMUD or City software" in m.value for m in at.markdown)
+    # Every page shows the demo disclaimer (doc 02 section 9.3).
+    texts = [m.value for m in at.markdown] + html_texts(at)
+    assert any(DISCLAIMER in text for text in texts)
+
+
+@pytest.mark.parametrize("path", CHAT_PAGES)
+def test_chat_pages_show_one_line_disclaimer_not_the_footer_box(path):
+    # The footer box used to sit between the conversation and the input (doc 02 section 7).
+    at = run_page(path)
+    assert any("ca-chat-disclaimer" in text for text in html_texts(at))
+    assert not any(DISCLAIMER in m.value for m in at.markdown)
 
 
 def test_home_lists_all_smud_tools():

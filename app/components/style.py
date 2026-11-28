@@ -89,9 +89,9 @@ _CSS = """
 }
 .ca-tel:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
 
-/* ---------- confirm card and case receipt ---------- */
+/* ---------- confirm card and case receipt (SMUD case_receipt, City city_receipt) ---------- */
 .st-key-confirm_card { border-left: 6px solid #2563EB; }
-[class*="st-key-case_receipt"] {
+[class*="st-key-case_receipt"], [class*="st-key-city_receipt"] {
   background: #ECFDF5; border: 1px solid #A7F3D0; border-left: 6px solid #059669;
   border-radius: 14px; padding: 24px;
 }
@@ -116,7 +116,7 @@ _CSS = """
 
 @media (max-width: 640px) {
   [class*="st-key-card-"], .st-key-hero, [class*="st-key-emergency_panel"],
-  [class*="st-key-case_receipt"], .st-key-confirm_card, [class*="st-key-program-"] { padding: 16px; }
+  [class*="st-key-case_receipt"], [class*="st-key-city_receipt"], .st-key-confirm_card, [class*="st-key-program-"] { padding: 16px; }
   .st-key-site_header { padding: 12px 16px; }
   [class*="st-key-msg-user-"] { max-width: 88%; }
 }

@@ -6,6 +6,11 @@
     "city_rancho_recycles": "https://www.cityofranchocordova.org/departments/public-works/rancho-recycles",
     "county_nars_hhw": "https://wmr.saccounty.gov/us/en/county-facilities/north-area-recovery-station/nars-hhw-drop-off.html"
   },
+  "safety": {
+    "note": "RanchoGreen safety words (CITY-204). Checked on every typed message and photo item name, case-insensitive, whole words. A match only adds a safety note before the answer, so the lists lean towards matching. The note sentences themselves are in app/services/city/waste.py.",
+    "emergency_words": ["smoking", "smoky", "leaking", "leaky", "on fire", "burning", "flames", "sparking"],
+    "dont_touch_words": ["needle", "syringe", "sharps", "lancet", "broken glass", "shattered glass", "fireworks", "ammunition", "bullet", "explosive"]
+  },
   "bins": {
     "recycling": {
       "label": "Recycling (blue cart)",

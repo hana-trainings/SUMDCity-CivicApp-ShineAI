@@ -15,6 +15,14 @@ from app.services.seed_data import load_json
 
 GUIDE_FILE = "city/waste_guide.json"
 
+# Generic safety sentences from doc 04 CITY-204 AC1. They are the same for every item, so
+# they live here; item-specific advice (like taping lithium batteries) stays in each
+# item's `tip` in the data file. The trigger WORDS are in waste_guide.json -> safety.
+NOT_IN_CART = "Don't put this in any cart."
+DONT_TOUCH = "Don't touch it. Ask an adult to help."
+CALL_911_IF = "If it is smoking, leaking or on fire, call 911."
+CALL_911_NOW = "If it is smoking, leaking or on fire, move away from it and call 911 now."
+
 
 def guide() -> dict[str, Any]:
     """The whole waste guide (read-only, cached by load_json)."""
@@ -79,3 +87,34 @@ def find_item(text: str) -> WasteItem | None:
             if len(word) > best_length and contains_phrase(text, word):
                 best, best_length = item, len(word)
     return best
+
+
+def _safety_words(kind: str) -> list[str]:
+    return guide()["safety"][kind]
+
+
+def _mentions_any(texts: list[str], words: list[str]) -> bool:
+    return any(contains_phrase(text, word) for text in texts for word in words)
+
+
+def safety_lines(text: str, item: WasteItem | None = None) -> list[str]:
+    """The safety note to show BEFORE the answer (CITY-204), or [] when none is needed.
+
+    Rule-based, so it works without an OpenAI key. Checks the user's words and, when an
+    item matched, the item's own name and aliases (so "syringe" and "sharps" both count).
+    - Smoking, leaking or on fire -> call 911 now (first line).
+    - Item flagged `safety` -> "Don't put this in any cart."
+    - Sharps, broken glass, fireworks or ammunition -> "Don't touch it. Ask an adult to help."
+    """
+    texts = [text, *(item.words if item else [])]
+    emergency = _mentions_any([text], _safety_words("emergency_words"))
+    lines: list[str] = []
+    if emergency:
+        lines.append(CALL_911_NOW)
+    if item is not None and item.safety:
+        lines.append(NOT_IN_CART)
+    if _mentions_any(texts, _safety_words("dont_touch_words")):
+        lines.append(DONT_TOUCH)
+    if item is not None and item.safety and not emergency:
+        lines.append(CALL_911_IF)
+    return lines

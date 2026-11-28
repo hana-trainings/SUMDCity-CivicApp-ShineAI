@@ -1,6 +1,7 @@
 """Recycling helper chat (RanchoGreen, doc 04 section 5). Plain Python: no Streamlit here.
 
 Flow for a typed message:
+0. Safety note first (CITY-204): rule-based, before anything else, works without a key.
 1. Match the items list in waste_guide.json (name + aliases). Found -> answer ONLY from
    the data. No AI call, so this works without an OpenAI key (CITY-201 AC2).
 2. No match -> the AI step (CITY-202).
@@ -31,10 +32,21 @@ def start() -> ChatState:
 
 def respond(state: ChatState, text: str) -> None:
     item = waste.find_item(text)
+    safety_first(state, text, item)
     if item is not None:
         answer_item(state, item)
         return
     _unknown_item(state, text)
+
+
+def safety_first(state: ChatState, text: str, item: WasteItem | None) -> bool:
+    """Add the safety note as its own message BEFORE the answer. True if one was added."""
+    lines = waste.safety_lines(text, item)
+    if not lines:
+        return False
+    bullets = "\n".join(f"- {line}" for line in lines)
+    state.add_assistant(f":material/warning: **Safety first**\n\n{bullets}")
+    return True
 
 
 def answer_item(state: ChatState, item: WasteItem) -> None:

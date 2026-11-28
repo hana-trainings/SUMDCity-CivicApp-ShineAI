@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Applies to** | All features (SMUD and City) unless a requirement says otherwise |
-| **Related docs** | [00 Consolidated](00-consolidated-requirements.md) · [01 SMUD Stories](01-smud-features-user-stories.md) · [02 UI/UX](02-ui-ux-requirements.md) · [04 City](04-city-features-placeholder.md) |
+| **Related docs** | [00 Consolidated](00-consolidated-requirements.md) · [01 SMUD Stories](01-smud-features-user-stories.md) · [02 UI/UX](02-ui-ux-requirements.md) · [04 City](04-city-features.md) · [06 City Data Refresh](06-city-data-refresh-tool.md) |
 | **Source** | [source/smud-streamlit-rebuild-requirements.md](source/smud-streamlit-rebuild-requirements.md) §3, §4, §7, §11, §12 |
 
 Priority: **Must** = required for done · **Should** = expected unless agreed otherwise.
@@ -17,9 +17,9 @@ Priority: **Must** = required for done · **Should** = expected unless agreed ot
 | NFR-SEC-01 | `OPENAI_API_KEY` is read only from `st.secrets` or `.env` / environment. Never hard-coded, printed, logged or shown in the UI (setup messages name the setting, never the value). | Must |
 | NFR-SEC-02 | `.env`, `.streamlit/secrets.toml` and `data/submitted_cases/case_*.json` are git-ignored. `.env.example` holds names only. | Must |
 | NFR-SEC-03 | Error details never reach the browser (`showErrorDetails = "none"`); full errors go to the terminal log. | Must |
-| NFR-SEC-04 | Uploaded files: PDF only, max 5 MB, read in memory, never saved to disk. | Must |
+| NFR-SEC-04 | Uploaded files: bill PDFs (SMUD) and photos JPG/PNG/WEBP (City, see NFR-IMG); max 5 MB; read in memory, never saved to disk. | Must |
 | NFR-SEC-05 | User text shown via `st.markdown`/`st.html` is escaped; never insert raw user input into HTML. | Must |
-| NFR-SEC-06 | The app only calls OpenAI and `https://www.smud.org/api/sitecore/Search/PageFullAjax`. No calls to production SMUD OMS/CS systems (source §2, §13). | Must |
+| NFR-SEC-06 | The app only calls OpenAI (chat, vision, moderation) and `https://www.smud.org/api/sitecore/Search/PageFullAjax`. No calls to production SMUD OMS/CS systems (source §2, §13) or any City system (Rancho Cordova Connect, Rancho Cordova Online, Submittable). City websites are read only by the trainer's refresh tool (doc 06). | Must |
 
 ## 2. Safety (NFR-SAFE)
 
@@ -56,7 +56,8 @@ Priority: **Must** = required for done · **Should** = expected unless agreed ot
 | NFR-DATA-01 | Rates, benchmarks, incentives, territory, contacts, emergency keywords, schemas and URLs come from JSON in `data/smud/` (City: `data/city/`). No amounts, rates or safety keywords hard-coded in Python (source §2 non-goals). Inventory and change log: `data/README.md`. | Must |
 | NFR-DATA-02 | Seed files are loaded through `app/services/seed_data.py` with `functools.lru_cache`; the `metadata.json` vintage is shown as "Data last updated". | Should |
 | NFR-DATA-04 | Any change to a seed file updates its `last_updated` and adds a row to the change table in `data/README.md`. | Should |
-| NFR-DATA-05 | Data refreshed from smud.org is never written without a human-reviewed preview and the validation rules in doc 05 §6 (rates ordered peak > off-peak, phones by label, smud.org links only). Refreshing is a trainer command-line task, never an app feature. | Must |
+| NFR-DATA-05 | Running a refresh tool refreshes the data, but only values that pass its validation rules are written (SMUD: doc 05 §6; City: doc 06 §6), and only when `data/` has no uncommitted changes, so every refresh is reviewable with `git diff` and reversible. Refreshing is a trainer command-line task, never an app feature. | Must |
+| NFR-DATA-06 | The City refresh tool never works around website bot protection (no fake User-Agent, headless browser, proxies or copied cookies). Blocked pages are read from copies the trainer saved in a browser (doc 06 §2). | Must |
 | NFR-DATA-03 | Case files are valid JSON, one file per case, named `case_<case_id>.json`, written to `CASES_DIR` or `data/submitted_cases/`. | Must |
 
 ## 6. External services (NFR-EXT)
@@ -117,3 +118,19 @@ Priority: **Must** = required for done · **Should** = expected unless agreed ot
 | NFR-DEP-01 | Runs locally with `streamlit run app/streamlit_app.py` after `pip install -r requirements.txt` (Python 3.12, same as CI). | Must |
 | NFR-DEP-02 | Deploys to Streamlit Community Cloud with secrets in the app's Secrets box. Case files there are temporary (they vanish on restart); set `CASES_DIR` if needed and say so in the README. | Should |
 | NFR-DEP-03 | CI (GitHub Actions) runs lint and unit tests on every pull request. | Must |
+
+## 13. City features (NFR-IMG, NFR-MOD, NFR-CITY)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| NFR-IMG-01 | Photos: JPG, PNG or WEBP, max 5 MB. Prepared by `app/services/images.py`: all metadata removed (including GPS), long side ≤ 1024 px, re-encoded as JPEG before it goes to OpenAI. | Must |
+| NFR-IMG-02 | Photos are never saved to disk or in case files (case files store `photo_attached: true/false` only) and never logged. | Must |
+| NFR-IMG-03 | Photo pages remind users not to include faces or license plates; AI descriptions never describe people, faces or plates. | Must |
+| NFR-MOD-01 | Every City photo and typed City message passes the OpenAI moderation check (`app/services/moderation.py`) before any other AI call. Flagged content gets a polite redirect and nothing is saved. If the check fails, photos are refused and text continues only through rule-based steps. | Must |
+| NFR-MOD-02 | All City prompts, examples, chips and test data are suitable for all ages (training groups may include minors); safety notes for dangerous items say "Ask an adult to help". | Must |
+| NFR-CITY-01 | Vision and chat results are validated against the labels in `data/city/` (categories, bins, projects, programs). Anything else becomes `unknown` and the user chooses. Departments, bins, permit answers, eligibility and deadlines always come from data, never from the model. | Must |
+| NFR-CITY-02 | City demo requests use IDs `RCC-YYYYMMDD-XXXXXX`, are written as `city_<id>.json` with `sent_to_city: false`, and every receipt says the number is not real and nothing was sent to the City. `data/submitted_cases/city_*.json` is git-ignored. | Must |
+| NFR-CITY-03 | Permit and grant answers never state approval, never quote fees, never promise funding, and end with "Preliminary information only. Confirm with the City before you start or apply." The approval-claim guard in `llm.py` is extended to permit and grant wording. | Must |
+| NFR-CITY-04 | Every entry in `data/city/` has `source_url` and `verified_on`; pages show "Data last updated". Past grant cycles are shown as past, never as open. | Must |
+| NFR-CITY-05 | RanchoFix runs its rule-based safety gate (`data/city/fix_safety.json`) on every message and photo description before anything else; an emergency never writes a file. | Must |
+| NFR-CITY-06 | Unit tests mock OpenAI (chat, vision and moderation); no test sends a real photo or calls a City website. | Must |

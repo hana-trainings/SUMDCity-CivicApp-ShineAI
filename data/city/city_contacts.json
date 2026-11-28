@@ -1,0 +1,92 @@
+{
+  "last_updated": "2026-11-27",
+  "note": "Public City and partner contacts. Facts copied from the pages in source_url (saved by the trainer on 2026-11-27).",
+  "emergency": {
+    "label": "Life-threatening emergency",
+    "phone": "911"
+  },
+  "contacts": {
+    "city_hall": {
+      "name": "City of Rancho Cordova, City Hall",
+      "phone": "916-851-8700",
+      "address": "2729 Prospect Park Drive, Rancho Cordova, CA 95670",
+      "hours": "Monday to Friday, 8 AM to 5 PM, except federal holidays",
+      "after_hours": "For after-hours emergencies call 916-851-8700, press 9, then: 1 for Public Works (water main break, traffic signals, road hazards), 2 for Code Enforcement (urgent rental property issues), 3 for urgent building code issues.",
+      "source_url": "https://www.cityofranchocordova.org/residents/contact-us",
+      "verified_on": "2026-11-27"
+    },
+    "public_works": {
+      "name": "Public Works Department",
+      "phone": "916-851-8710",
+      "hours": "Business hours and after hours (water main break, traffic signals, road hazards)",
+      "source_url": "https://www.cityofranchocordova.org/departments/public-works",
+      "verified_on": "2026-11-27"
+    },
+    "code_enforcement": {
+      "name": "Code Enforcement (Neighborhood Services)",
+      "phone": "916-851-8700",
+      "phone_note": "No direct number on the Code Enforcement page; use City Hall or Rancho Cordova Connect. After hours: press 9, then 2.",
+      "address": "Neighborhood Services Center, 2880 Gold Tailings Court, Rancho Cordova, CA 95670",
+      "hours": "Monday to Friday, 8 AM to noon and 1 PM to 5 PM, except federal holidays",
+      "source_url": "https://www.cityofranchocordova.org/departments/community-development/neighborhood-services/code-enforcement",
+      "verified_on": "2026-11-27"
+    },
+    "animal_services": {
+      "name": "Animal Services (24-hour line)",
+      "phone": "916-851-8852",
+      "source_url": "https://www.cityofranchocordova.org/residents/contact-us",
+      "verified_on": "2026-11-27"
+    },
+    "permit_services": {
+      "name": "Building and Safety Division, Permit Services",
+      "phone": "916-851-8760",
+      "email": "PermitServices@cityofranchocordova.org",
+      "address": "City Hall, 2729 Prospect Park Drive, Rancho Cordova, CA 95670",
+      "hours": "Public counter Monday to Friday, 8 AM to 12 PM (last service 11:30 AM) and 1 PM to 4:30 PM (last service 4 PM); closed 12 to 1 PM",
+      "source_url": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety",
+      "verified_on": "2026-11-27"
+    },
+    "ceif_grants": {
+      "name": "Community Enhancement & Investment Fund (CEIF) grants team",
+      "phone": "916-851-8781",
+      "email": "CEIFGrants@cityofranchocordova.org",
+      "source_url": "https://www.cityofranchocordova.org/residents/community-enhancement-investment-fund/grant-applications",
+      "verified_on": "2026-11-27"
+    },
+    "housing_cdbg": {
+      "name": "Housing Division (CDBG)",
+      "phone": "916-851-8902",
+      "email": "kvang@cityofranchocordova.org",
+      "source_url": "https://www.cityofranchocordova.org/departments/housing/community-development-block-grant",
+      "verified_on": "2026-11-27"
+    },
+    "atlas_disposal": {
+      "name": "Atlas Disposal (City residential waste hauler)",
+      "phone": "916-288-2800",
+      "email": "RCCustomerService@AtlasDisposal.com",
+      "address": "3140 Gold Camp Dr., Ste. 30, Rancho Cordova, CA 95670",
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    }
+  },
+  "links": {
+    "rancho_cordova_connect": {
+      "label": "Rancho Cordova Connect (report an issue to the City)",
+      "url": "https://www.cityofranchocordova.org/residents/resident-services/rancho-cordova-connect",
+      "source_url": "https://www.cityofranchocordova.org/residents/contact-us",
+      "verified_on": "2026-11-27"
+    },
+    "rancho_cordova_online": {
+      "label": "Rancho Cordova Online (permits)",
+      "url": "https://www.cityofranchocordova.org/residents/resident-services/apply-for-a-license-or-permit-residents/rancho-cordova-online",
+      "source_url": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety",
+      "verified_on": "2026-11-27"
+    },
+    "parcel_viewer": {
+      "label": "Sacramento County Assessor's Parcel Viewer (check which city or county an address is in)",
+      "url": "https://assessorparcelviewer.saccounty.gov/jsviewer/assessor.html",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19239/639059889674100000",
+      "verified_on": "2026-11-27"
+    }
+  }
+}

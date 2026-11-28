@@ -16,10 +16,12 @@ import hashlib
 import re
 from uuid import uuid4
 
+from pydantic import ValidationError
+
 from app.models.chat import ChatState, Choice, chips
-from app.models.city_fix import FixCategory, FixEmergency, FixQuestion
+from app.models.city_fix import FixCategory, FixEmergency, FixQuestion, FixRequest
 from app.services import llm, moderation
-from app.services.city import city_area, fix_categories, fix_photo, fix_safety
+from app.services.city import city_area, fix_cases, fix_categories, fix_photo, fix_safety
 from app.utils.log import get_logger
 
 logger = get_logger(__name__)
@@ -95,7 +97,9 @@ REVIEW_CHOICES = [
 REVIEW_HINT = "When it looks right, tap **Submit request**. You can also edit the description."
 EDIT_QUESTION = "Sure. What should the description say? I'll replace the old one."
 KEEP_CHOICE = Choice(label="Keep the current one", value="keep")
-VERIFY_DEPARTMENT = "City staff will confirm the department"
+SAVED_TEXT = "Your request is saved. Here's your demo receipt."
+ALREADY_SAVED = "Your request is saved. Press **Start over** to report something else."
+INCOMPLETE_TEXT = "Some details look incomplete. Please press **Start over** and try again."
 SUBMIT_WORDS = {"submit", "submit request", "send", "yes", "looks good", "looks right"}
 EDIT_WORDS = {"edit", "edit description", "change", "change description"}
 RESTART_WORDS = {"start over", "restart"}
@@ -263,6 +267,9 @@ def respond(state: ChatState, text: str) -> None:
     emergency = fix_safety.check_emergency(text)  # safety first, on every message
     if emergency:
         show_emergency(state, emergency)
+        return
+    if state.status == "reported":
+        state.add_assistant(ALREADY_SAVED)
         return
     step = state.step or "category"
     if not _passes_content_check(state, text, step):
@@ -434,22 +441,6 @@ def _handle_contact(state: ChatState, text: str) -> None:
 # ---------- review and edit (CITY-105) ----------
 
 
-def department_text(category: FixCategory) -> str:
-    """The department from the data file; unconfirmed ones say City staff will confirm."""
-    if category.department_to_verify:
-        return f"{category.department} ({VERIFY_DEPARTMENT})"
-    return category.department
-
-
-def location_text(fields: dict) -> str:
-    """The place as typed, plus the ZIP when the place didn't already include it."""
-    location = fields.get("location", "")
-    zip_code = fields.get("zip_code") or ""
-    if zip_code and zip_code not in location:
-        return f"{location}, {zip_code}" if location else zip_code
-    return location
-
-
 def contact_text(fields: dict) -> str:
     parts = [part for part in (fields.get("name"), fields.get("contact")) if part]
     return ", ".join(parts) if parts else "No contact"
@@ -461,8 +452,10 @@ def review_rows(state: ChatState) -> list[tuple[str, str]]:
     category = _category(state)
     rows: list[tuple[str, str]] = []
     if category:
-        rows += [("Problem", category.label), ("Department", department_text(category))]
-    rows += [("Description", fields.get("description", "")), ("Where", location_text(fields))]
+        department = fix_cases.department_text(category)
+        rows += [("Problem", category.label), ("Department", department)]
+    where = fix_cases.location_text(fields.get("location", ""), fields.get("zip_code"))
+    rows += [("Description", fields.get("description", "")), ("Where", where)]
     if fields.get("area_note"):
         rows.append(("City area", fields["area_note"]))
     for question in category.questions if category else []:
@@ -523,9 +516,52 @@ def _handle_edit(state: ChatState, text: str) -> None:
     _show_review(state, "Updated. ")
 
 
+# ---------- submit (CITY-106) ----------
+
+
+def build_request(state: ChatState) -> FixRequest:
+    """The reviewed answers as a FixRequest. Raises ValidationError if something is missing."""
+    fields = state.fields
+    return FixRequest(
+        category=fields.get("category", ""),
+        description=fields.get("description", ""),
+        location=fields.get("location", ""),
+        zip_code=fields.get("zip_code") or "",
+        details={key: value for key, value in fields.get("details", {}).items() if value},
+        contact_name=fields.get("name", ""),
+        contact=fields.get("contact", ""),
+        photo_attached=photo_for_review(state) is not None,
+    )
+
+
 def _submit(state: ChatState) -> None:
-    """Saving the request comes with CITY-106."""
-    state.add_assistant("Saving requests is coming soon.", list(REVIEW_CHOICES))
+    """Re-check safety and City area, save the demo file, then show the receipt."""
+    try:
+        receipt = fix_cases.submit_request(build_request(state))
+    except fix_cases.EmergencyFound as found:
+        show_emergency(state, found.info)
+        return
+    except fix_cases.OutsideCity as outside:
+        state.fields.pop("location", None)
+        state.fields.pop("zip_code", None)
+        state.step = "location"
+        state.add_assistant(
+            f"{outside} You can check an exact address on the "
+            f"[County Parcel Viewer]({city_area.check_address_url()}). {OUTSIDE_RETRY}"
+        )
+        return
+    except (ValidationError, ValueError) as error:
+        # Log the error type only: the message could hold the user's answers (NFR-PRIV-04).
+        logger.warning("RanchoFix request not saved: %s", type(error).__name__)
+        state.add_assistant(INCOMPLETE_TEXT)
+        return
+    state.status = "reported"
+    state.step = None
+    state.data["progress"] = None
+    logger.info("RanchoFix request saved: %s", receipt.case_id)  # case ID only
+    state.add_assistant(
+        SAVED_TEXT, block={"type": "fix_receipt", "data": receipt.model_dump(mode="json")}
+    )
 
 
 # ---------- photos (CITY-102) ----------
@@ -551,6 +587,9 @@ def handle_photo(state: ChatState, raw: bytes) -> None:
         return
     state.data.setdefault("photo_digests", []).append(_digest(raw))
     if state.status == "emergency":
+        return
+    if state.status == "reported":
+        state.add_assistant(ALREADY_SAVED)
         return
     reading = fix_photo.read_photo(raw)
     if reading.outcome == "emergency" and reading.emergency:

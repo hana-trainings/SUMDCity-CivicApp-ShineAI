@@ -1,5 +1,5 @@
-"""Rich blocks for the RanchoFix chat (doc 02 section 5, screen S9): emergency panel
-and review card.
+"""Rich blocks for the RanchoFix chat (doc 02 section 5, screen S9): emergency panel,
+review card and the City receipt.
 
 fix_chat puts {"type": ..., ...} dicts on assistant messages; chat_panel calls
 render_block() to draw them. Styling comes from the keyed containers in style.py: the
@@ -14,6 +14,8 @@ from typing import Any
 
 import streamlit as st
 
+from app.components.city_receipt import city_receipt
+
 PHOTO_WIDTH = 160
 
 
@@ -26,6 +28,9 @@ def render_block(block: dict[str, Any], photo: bytes | None = None) -> None:
         review_card(block["rows"], photo if block.get("has_photo") else None, "confirm_card")
     elif kind == "fix_review_old":
         review_card(block["rows"], None, key=None)  # an older card: same rows, no styled key
+    elif kind == "fix_receipt":
+        data = block["data"]
+        city_receipt(data["case_id"], [tuple(line) for line in data["lines"]], data["link_url"])
 
 
 def _row(label: str, value: str) -> str:

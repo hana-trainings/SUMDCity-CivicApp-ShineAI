@@ -3,7 +3,8 @@
 Coming soon until the RanchoGreen stories (CITY-201 onward) are built.
 """
 
-from app.components.layout import coming_soon, page_header
+from app.components.layout import coming_soon, data_freshness, page_header
+from app.services.seed_data import last_updated
 
 page_header(
     "Recycling helper",
@@ -11,6 +12,7 @@ page_header(
     ":material/recycling:",
     "city",
 )
+data_freshness(last_updated("city/waste_guide.json"))
 coming_soon(
     "Recycling helper is on the way.",
     "Soon you can name an item or send a photo and learn which cart it goes in.",

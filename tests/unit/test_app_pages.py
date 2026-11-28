@@ -1,10 +1,12 @@
 """Smoke tests: every page renders without errors, with no OpenAI key (NFR-TEST-04)."""
 
+from html import escape
 from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from app.components.layout import CHAT_DISCLAIMER, CITY_CHAT_DISCLAIMER
 from app.config import routes
 
 APP = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
@@ -107,3 +109,56 @@ def test_city_pages_show_coming_soon_with_feature_name(path, feature):
     assert not at.exception, at.exception
     assert at.title[0].value == feature
     assert any(f"{feature} is on the way." in m.value for m in at.markdown)
+
+
+@pytest.mark.parametrize("path", CITY_PAGES)
+def test_city_pages_show_data_freshness_with_tooltip(path):
+    # doc 04 section 3.3: date from the data file, tooltip says it may have changed.
+    at = run_page(path)
+    caption = next(c for c in at.caption if "Data last refreshed" in c.value)
+    assert "Data last refreshed: Nov 27, 2026" in caption.value
+    assert "copied from official City pages on Nov 27, 2026" in caption.help
+    assert "call the City before you rely on it" in caption.help
+
+
+def _chat_app(disclaimer: str | None) -> None:
+    """A tiny page with one chat panel, to check which disclaimer sits under the input."""
+    from app.components.chat import chat_panel
+    from app.models.chat import ChatState
+
+    def start() -> ChatState:
+        state = ChatState()
+        state.add_assistant("Hi! What can I help with?")
+        return state
+
+    def respond(state: ChatState, text: str) -> None:
+        state.add_assistant("Thanks.")
+
+    if disclaimer is None:
+        chat_panel("demo_chat", start, respond, uses_llm=False)
+    else:
+        chat_panel("demo_chat", start, respond, uses_llm=False, disclaimer=disclaimer)
+
+
+@pytest.mark.parametrize(
+    ("disclaimer", "expected", "absent"),
+    [
+        (None, CHAT_DISCLAIMER, CITY_CHAT_DISCLAIMER),  # SMUD default unchanged
+        (CITY_CHAT_DISCLAIMER, CITY_CHAT_DISCLAIMER, CHAT_DISCLAIMER),
+    ],
+)
+def test_chat_panel_disclaimer_line(disclaimer, expected, absent):
+    at = AppTest.from_function(_chat_app, args=(disclaimer,), default_timeout=30)
+    at.run()
+    assert not at.exception, at.exception
+    bodies = html_texts(at)
+    # The line is drawn with st.html, so it is HTML-escaped ("aren't" -> "aren&#x27;t").
+    assert any(escape(expected) in body for body in bodies)
+    assert not any(escape(absent) in body for body in bodies)
+
+
+def test_city_chat_disclaimer_text_matches_doc_04():
+    assert CITY_CHAT_DISCLAIMER == (
+        "Educational demo. Not official City of Rancho Cordova software. "
+        "Demo reference numbers are not real and nothing is sent to the City."
+    )

@@ -3,7 +3,8 @@
 Coming soon until the RanchoFix stories (CITY-101 onward) are built.
 """
 
-from app.components.layout import coming_soon, page_header
+from app.components.layout import coming_soon, data_freshness, page_header
+from app.services.seed_data import last_updated
 
 page_header(
     "Report a street problem",
@@ -11,6 +12,7 @@ page_header(
     ":material/construction:",
     "city",
 )
+data_freshness(last_updated("city/fix_categories.json"))
 coming_soon(
     "Report a street problem is on the way.",
     "Soon you can send a photo or describe the problem, and the assistant will help you "

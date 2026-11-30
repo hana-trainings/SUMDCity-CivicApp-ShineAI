@@ -8,6 +8,9 @@ Fixtures you can use:
 - fake_llm      : pretends OpenAI is configured and returns canned replies.
                   Queue replies with fake_llm.replies.append({...} or "text");
                   inspect what was sent with fake_llm.calls.
+- fake_moderation : pretends OpenAI is configured and answers the content check.
+                  Set fake_moderation.flagged = True, or .error = RuntimeError(...);
+                  inspect what was sent with fake_moderation.calls.
 - cases_dir     : a temp folder for demo case files (CASES_DIR points to it)
 """
 
@@ -29,6 +32,12 @@ def offline_settings(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
     monkeypatch.delenv("CASES_DIR", raising=False)
+    # A test that sets a key (fake_llm) must still never reach the moderation endpoint.
+    monkeypatch.setattr(llm, "_create_moderation", _blocked_moderation)
+
+
+def _blocked_moderation(inputs) -> bool:
+    raise llm.LLMError("Moderation is blocked in tests; use the fake_moderation fixture")
 
 
 @pytest.fixture
@@ -67,3 +76,24 @@ def cases_dir(tmp_path, monkeypatch):
     folder = tmp_path / "cases"
     monkeypatch.setenv("CASES_DIR", str(folder))
     return folder
+
+
+class FakeModeration:
+    def __init__(self) -> None:
+        self.flagged = False
+        self.error: Exception | None = None
+        self.calls: list[list[dict[str, Any]]] = []
+
+    def __call__(self, inputs) -> bool:
+        self.calls.append(inputs)
+        if self.error is not None:
+            raise self.error
+        return self.flagged
+
+
+@pytest.fixture
+def fake_moderation(monkeypatch) -> FakeModeration:
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
+    fake = FakeModeration()
+    monkeypatch.setattr(llm, "_create_moderation", fake)
+    return fake

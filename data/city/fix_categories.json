@@ -1,0 +1,74 @@
+{
+  "last_updated": "2026-11-27",
+  "note": "RanchoFix categories (doc 04 4.2). The department always comes from this file, never from the AI. contact_key points to data/city/city_contacts.json.",
+  "categories": [
+    {
+      "id": "pothole",
+      "label": "Pothole or road damage",
+      "department": "Public Works",
+      "contact_key": "public_works",
+      "ai_hint": "A hole, crack or broken patch in a road surface or parking area.",
+      "keywords": ["pothole", "pot hole", "hole in the road", "road damage", "cracked road", "broken asphalt"],
+      "questions": [
+        {"id": "size", "text": "About how big is it?", "chips": ["Smaller than a plate", "About a tire", "Bigger than a tire"]},
+        {"id": "lane", "text": "Is it in a traffic lane?", "chips": ["Yes", "No", "Not sure"]}
+      ],
+      "source_url": "https://www.cityofranchocordova.org/departments/public-works",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "sidewalk",
+      "label": "Damaged sidewalk or curb",
+      "department": "Public Works",
+      "contact_key": "public_works",
+      "ai_hint": "A sidewalk, curb or gutter that is cracked, lifted, sunken or broken.",
+      "keywords": ["sidewalk", "curb", "gutter", "trip hazard", "lifted concrete", "cracked sidewalk"],
+      "questions": [
+        {"id": "trip_hazard", "text": "Could someone trip on it?", "chips": ["Yes", "No", "Not sure"]}
+      ],
+      "notes": "The City repairs curbs, gutters and sidewalks in front of homes at no cost to the owner and may add a temporary repair to remove a trip hazard. Businesses, apartments and schools maintain their own sidewalks.",
+      "source_url": "https://www.cityofranchocordova.org/departments/public-works",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "graffiti",
+      "label": "Graffiti",
+      "department": "Public Works",
+      "contact_key": "public_works",
+      "ai_hint": "Spray paint, tags or drawings on walls, signs, fences or other public property.",
+      "keywords": ["graffiti", "tag", "tagging", "spray paint", "vandalism"],
+      "questions": [
+        {"id": "surface", "text": "What is it on?", "chips": ["Street sign", "Sound wall", "Building or fence", "Something else"]}
+      ],
+      "notes": "Graffiti on public property (street signs, sound walls) is reported to the City through Rancho Cordova Connect. Never remove it yourself.",
+      "source_url": "https://www.cityofranchocordova.org/departments/public-works",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "illegal_dumping",
+      "label": "Illegal dumping",
+      "department": "Code Enforcement (Neighborhood Services)",
+      "department_to_verify": true,
+      "contact_key": "code_enforcement",
+      "ai_hint": "Furniture, mattresses, trash bags, tires or piles of junk left on a sidewalk, street, field or empty lot.",
+      "keywords": ["illegal dumping", "dumped", "dumping", "abandoned couch", "mattress on the street", "pile of trash", "junk left"],
+      "questions": [
+        {"id": "what", "text": "What was left there?", "chips": ["Furniture or mattress", "Trash bags", "Tires", "Something else"]}
+      ],
+      "notes": "Department not confirmed by the City (doc 04 Q4). Never touch dumped items; some can be sharp or hazardous.",
+      "source_url": "https://www.cityofranchocordova.org/departments/community-development/neighborhood-services/code-enforcement",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "other",
+      "label": "Something else",
+      "department": "City staff will decide",
+      "contact_key": "city_hall",
+      "ai_hint": "Any other street or neighborhood problem.",
+      "keywords": [],
+      "questions": [],
+      "source_url": "https://www.cityofranchocordova.org/residents/contact-us",
+      "verified_on": "2026-11-27"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "_note": "Hand-written sample that mimics the table rows pdfplumber returns for the City's 'Do I Need a Permit?' chart. Not a copy of the City document; values are test values.",
+  "rows": [
+    ["Do I Need a Permit?", "", ""],
+    ["PROJECT TYPE", "PERMIT REQUIRED?"],
+    ["ADU�s (Accessory Dwelling Units)", "YES"],
+    ["AIR CONDITIONER AND\nHEATING, INCLUDING FURNACE\nREPLACEMENT (New or replacement)", "YES"],
+    ["BIRD HOUSE\n(Small, freestanding)", "NO"],
+    ["FENCES", "NO, if under 7� high"],
+    ["PROJECT TYPE", "PERMIT REQUIRED?"],
+    ["PATIO COVER, SHADE STRUCTURES,\nTRELLIS, SHEDS", "NO, if they do not\nexceed 120 SF in\nfloor area for walled\nstructures, roof area\nfor open structures"],
+    ["RE-ROOF", "YES"],
+    ["ROOF REPAIRS", "NO, less than 10%, or\n1,000 SF whichever\nis less"],
+    ["SOLAR PANELS", "YES"],
+    ["TREEHOUSE", "ASK US"],
+    ["WATER HEATER", "YES"],
+    [null, null]
+  ]
+}

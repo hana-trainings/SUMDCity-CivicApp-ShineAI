@@ -1,0 +1,56 @@
+{
+  "last_updated": "2026-11-27",
+  "note": "RanchoFix safety gate (doc 04 4.3). Checked on every message and photo description BEFORE anything else. Case-insensitive. A match shows the emergency panel and never saves a request.",
+  "keywords": [
+    "sinkhole",
+    "water main",
+    "water gushing",
+    "flooding the road",
+    "water over the road",
+    "traffic light out",
+    "traffic signal out",
+    "signal is out",
+    "tree blocking the road",
+    "tree fell on the road",
+    "car crash",
+    "accident",
+    "power line down",
+    "downed power line",
+    "wires down",
+    "sparking",
+    "gas smell",
+    "smell gas",
+    "fire",
+    "smoke",
+    "someone is hurt",
+    "someone got hurt",
+    "injured"
+  ],
+  "power_line_keywords": ["power line down", "downed power line", "wires down", "sparking"],
+  "hazard_groups_note": "Word groups catch everyday wording the exact phrases miss (\"a tree fell and is blocking the road\"). A group matches when the message has at least one word from EVERY list, in any order. Same word rules as keywords (whole words, simple endings). power_line groups add the SMUD note.",
+  "hazard_groups": [
+    {"name": "wires down", "power_line": true, "all_of": [["wire", "power line", "powerline", "electric line"], ["down", "fallen", "fell", "hanging", "on the ground", "sparking", "snapped"]]},
+    {"name": "tree on a power line", "power_line": true, "all_of": [["tree", "branch", "limb"], ["power line", "powerline", "wire"]]},
+    {"name": "tree or object blocking the road", "power_line": false, "all_of": [["tree", "branch", "limb", "pole"], ["blocking", "block", "fell", "fallen", "across", "down", "in the middle"], ["road", "street", "lane", "traffic"]]},
+    {"name": "water flooding", "power_line": false, "all_of": [["water", "hydrant", "pipe"], ["gushing", "spraying", "flooding", "flooded", "pouring", "burst", "broke"]]},
+    {"name": "traffic signal not working", "power_line": false, "all_of": [["traffic light", "traffic signal", "stoplight", "stop light", "signal"], ["out", "dark", "not working", "flashing", "knocked down"]]},
+    {"name": "vehicle crash", "power_line": false, "all_of": [["car", "truck", "vehicle", "bus", "motorcycle"], ["crash", "crashed", "collision", "wreck", "flipped", "rolled over"]]},
+    {"name": "gas leak", "power_line": false, "all_of": [["gas"], ["smell", "leak", "hissing"]]},
+    {"name": "person hurt", "power_line": false, "all_of": [["someone", "somebody", "person", "people", "kid", "child", "man", "woman"], ["hurt", "injured", "bleeding", "trapped", "unconscious"]]}
+  ],
+  "panel": {
+    "title": "Stay safe first",
+    "steps": [
+      "If anyone is hurt or in danger, call 911 now.",
+      "Stay away from the area and keep others away.",
+      "Never touch fallen wires or anything touching them. Stay at least 35 feet away."
+    ],
+    "phones": [
+      {"label": "Emergency", "contact": "emergency"},
+      {"label": "City Public Works (24 hours: water main breaks, traffic signals, road hazards)", "contact_key": "public_works"}
+    ],
+    "power_line_extra": "Downed power lines are SMUD's job. Use the SMUD phone numbers on the SMUD Report an issue page."
+  },
+  "source_url": "https://www.cityofranchocordova.org/residents/contact-us",
+  "verified_on": "2026-11-27"
+}

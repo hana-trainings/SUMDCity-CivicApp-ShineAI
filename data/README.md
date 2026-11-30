@@ -8,7 +8,7 @@ Load files only through `app/services/seed_data.py`, for example `load_json("smu
 ```
 data/
 ├── smud/              SMUD seed data (below)
-├── city/              Rancho Cordova data (added when doc 04 is written)
+├── city/              Rancho Cordova data (below; feature rules in docs/requirements/04-city-features.md)
 └── submitted_cases/   demo case files written at runtime (git-ignored, never commit)
 ```
 
@@ -31,7 +31,43 @@ Most values were scraped from smud.org on 2026-07-05. ZIP averages are illustrat
 | `metadata.json` | "Data last updated" caption | Refresh date and source links |
 | `issue_keywords.json` | Safety gate, report-type detection | **New in this repo.** Emergency keywords and types, streetlight / power theft / pole graffiti keywords |
 
-## Changes from the original files
+## city/
+
+Built on 2026-11-27 (story CITY-006) from City pages the trainer saved in a browser
+(`scripts/city_sources/`, git-ignored) and the Atlas Disposal 2026 Residential Guide. The City
+website blocks automated tools, so these files were not scraped. Every entry has `source_url` and
+`verified_on`; pages must show when the data was last refreshed (NFR-CITY-04).
+
+| File | Used by | What's in it |
+|---|---|---|
+| `city_area.json` | City area check (RanchoFix) | Core ZIPs 95670, 95742; shared ZIPs 95655, 95827, 95830; messages; County Parcel Viewer link. **ZIPs not confirmed by the City** (doc 04 Q5) |
+| `city_contacts.json` | All City features | City Hall (and after-hours menu), Public Works, Code Enforcement, Animal Services, Permit Services, CEIF, Housing (CDBG), Atlas Disposal; links to Rancho Cordova Connect, Rancho Cordova Online, Parcel Viewer |
+| `fix_categories.json` | RanchoFix | 5 base categories with department, `contact_key`, AI hint, keywords, optional questions |
+| `fix_safety.json` | RanchoFix safety gate | Emergency keywords and the emergency panel content |
+| `waste_guide.json` | RanchoGreen | 5 bins with yes/no lists, 48 items, curbside programs (batteries, oil, sharps, bulky), 4 drop-off sites |
+| `permits.json` | RanchoPermit, City refresh tool (doc 06) | Shared permit facts (apply online, expiry, review time, fees note) and 8 base projects from the City's "Do I Need a Permit?" chart and Forms page |
+| `grants.json` | RanchoGrant | CEIF (FY 2026/27 cycle, criteria, restrictions, documents, reporting), Community Micro Grant, CDBG |
+
+### Known gaps (check before relying on them)
+
+| Item | Status |
+|---|---|
+| Illegal dumping department | Not confirmed by the City; stored as Code Enforcement with `department_to_verify: true` (doc 04 Q4) |
+| Code Enforcement phone | No direct number on its page; City Hall number used |
+| Trash cart color | Not named in the 2026 guide (`cart_color: null`) |
+| CEIF maximum grant amount | Not stated in the FY 2026/27 document (`amount_max: null`) |
+| NARS hours and limits, CEIF portal URL | From pages loaded during research (County HHW page, Submittable), not from the trainer's saved copies |
+| Pizza box | The guide doesn't name it; answer inferred from "food-soiled paper" and "cardboard" (`inferred` field) |
+
+### City change log
+
+| Date | File | Change |
+|---|---|---|
+| 2026-11-27 | all `city/` files | First version (CITY-006) |
+| 2026-11-28 | `waste_guide.json` | Added `safety.emergency_words` and `safety.dont_touch_words` (CITY-204) so the trainer can review the safety triggers, like `issue_keywords.json`. No facts changed |
+| 2026-11-28 | `fix_safety.json` | Added `hazard_groups` (word groups, any order) after a live check found "a tree fell and is blocking the road" missed the exact phrases. No facts changed |
+
+## Changes from the original SMUD files
 
 | File | Change | Why |
 |---|---|---|
@@ -53,8 +89,8 @@ Most values were scraped from smud.org on 2026-07-05. ZIP averages are illustrat
 ## Updating data
 
 A refresh tool is **planned** (story SMUD-701, `docs/requirements/05-smud-data-refresh-tool.md`):
-`python scripts/refresh_smud_data.py` will preview changes from smud.org and write them only with
-`--apply`. Do **not** reuse the previous cohort's scraper: it saved the off-peak price as the peak
+`python scripts/refresh_smud_data.py` will refresh the data from smud.org when run (validated values only;
+`--preview` just shows changes). City permit data gets its own tool (doc 06). Do **not** reuse the previous cohort's scraper: it saved the off-peak price as the peak
 price and overwrites files without review.
 
 Until the tool exists, update by hand:

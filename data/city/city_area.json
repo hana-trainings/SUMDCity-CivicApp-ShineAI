@@ -1,0 +1,16 @@
+{
+  "last_updated": "2026-11-27",
+  "note": "A ZIP code is only a hint. Rancho Cordova ZIPs are shared with unincorporated Sacramento County and the City of Sacramento. No official City ZIP list was found; these lists come from research on 2026-11-27 and must be confirmed (doc 04 Q5). The exact answer for an address is the Parcel Viewer link.",
+  "core_zips": ["95670", "95742"],
+  "shared_zips": ["95655", "95827", "95830"],
+  "messages": {
+    "inside": "That ZIP is in Rancho Cordova.",
+    "maybe": "Part of that ZIP is outside Rancho Cordova city limits (Sacramento County or the City of Sacramento). I'll note that on the request. You can check your exact address with the County Parcel Viewer.",
+    "outside": "That ZIP isn't in Rancho Cordova, so the City can't take this request. Please contact your own city or Sacramento County instead.",
+    "no_zip": "I need a 5-digit ZIP code for that, for example 95670."
+  },
+  "check_address_url": "https://assessorparcelviewer.saccounty.gov/jsviewer/assessor.html",
+  "official_boundary_layer": "https://mapservices.gis.saccounty.gov/arcgis/rest/services/BASE_MAP_BW/MapServer/17",
+  "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19239/639059889674100000",
+  "verified_on": "2026-11-27"
+}

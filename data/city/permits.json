@@ -1,0 +1,216 @@
+{
+  "last_updated": "2026-11-27",
+  "note": "RanchoPermit data (doc 04 6.2). Official fields (permit_required, exempt_when, permit_type, forms) are refreshed by scripts/refresh_city_data.py (doc 06). Hand-written fields (summary, aliases, questions, notes, documents) are never overwritten by the tool.",
+  "sources": {
+    "permit_chart": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+    "forms_page": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety/forms-and-downloads",
+    "building_and_safety": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety",
+    "faq": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety/frequently-asked-questions",
+    "contact_us": "https://www.cityofranchocordova.org/residents/contact-us"
+  },
+  "shared": {
+    "contact_key": "permit_services",
+    "apply_how": "All residential permits are available online in Rancho Cordova Online: apply, pay, print the permit, upload documents and schedule inspections. Since January 1, 2023 the City does not accept permit submittals by email.",
+    "apply_url": "https://www.cityofranchocordova.org/residents/resident-services/apply-for-a-license-or-permit-residents/rancho-cordova-online",
+    "maintenance_note": "Maintenance work like painting, replacing flooring, or changing a toilet or sink (when the plumbing connections stay the same) does not need a permit.",
+    "fees_note": "Permit costs depend on the permit type, scope of work and contract value. Ask Permit Services for a fee estimate.",
+    "fees_url": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety/building-permit-fee-estimates",
+    "plan_review_time": "Plan review usually takes 10 to 15 business days for the first set of comments, depending on the project.",
+    "permit_expires": "A permit expires one year after it is issued, or 180 days after the last passed inspection.",
+    "own_plans": "In some cases you can draw your own plans; some projects need a licensed design professional. See the handout Preparation of Plans and Specifications (RCB1014).",
+    "own_plans_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/17937/638118863091670000",
+    "fire_review_note": "Some projects also need Metro Fire review, which is a separate electronic submittal and fee.",
+    "chart_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+    "faq_url": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety/frequently-asked-questions",
+    "chart_note": "The City's chart is a partial list of projects that may or may not need a permit.",
+    "source_url": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety/frequently-asked-questions",
+    "verified_on": "2026-11-27"
+  },
+  "projects": [
+    {
+      "id": "patio_cover",
+      "name": "Patio cover or shade structure",
+      "aliases": ["patio cover", "patio roof", "pergola", "shade structure", "trellis", "awning", "roof over my patio"],
+      "summary": "A roof or shade structure over a patio, like a pergola or trellis.",
+      "chart_label": "PATIO COVER, SHADE STRUCTURES, TRELLIS, SHEDS",
+      "forms_label": null,
+      "permit_required": "depends",
+      "exempt_when": "No permit if it does not exceed 120 square feet (floor area for walled structures, roof area for open structures).",
+      "questions": [
+        {
+          "id": "over_120",
+          "text": "Is the roof area bigger than 120 square feet (about 11 by 11 feet)?",
+          "chips": {"Yes": "yes", "No": "no", "Not sure": "depends"}
+        }
+      ],
+      "permit_type": "Residential building permit",
+      "documents": ["Description of the work (scope)", "Project value (cost of the work)", "Plans; see the handout Preparation of Plans and Specifications (RCB1014)"],
+      "forms": [
+        {"name": "Residential Structural Detail Sheets", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20477/638956226020370000"}
+      ],
+      "rule_source": "city",
+      "notes": "",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "shed",
+      "name": "Shed or small accessory building",
+      "aliases": ["shed", "storage shed", "tool shed", "backyard shed", "accessory structure", "playhouse"],
+      "summary": "A small building in the yard for storage or hobbies.",
+      "chart_label": "PATIO COVER, SHADE STRUCTURES, TRELLIS, SHEDS",
+      "forms_label": null,
+      "permit_required": "depends",
+      "exempt_when": "No permit if it does not exceed 120 square feet of floor area.",
+      "questions": [
+        {
+          "id": "over_120",
+          "text": "Is the floor area bigger than 120 square feet (about 11 by 11 feet)?",
+          "chips": {"Yes": "yes", "No": "no", "Not sure": "depends"}
+        }
+      ],
+      "permit_type": "Residential building permit",
+      "documents": ["Description of the work (scope)", "Project value (cost of the work)", "Plans; see the handout Preparation of Plans and Specifications (RCB1014)"],
+      "forms": [
+        {"name": "Residential Structural Detail Sheets", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20477/638956226020370000"}
+      ],
+      "rule_source": "city",
+      "notes": "",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "fence",
+      "name": "Fence",
+      "aliases": ["fence", "new fence", "backyard fence", "wood fence", "fence wall"],
+      "summary": "A new or replacement fence.",
+      "chart_label": "FENCES",
+      "forms_label": null,
+      "permit_required": "depends",
+      "exempt_when": "No permit if it is under 7 feet high.",
+      "questions": [
+        {
+          "id": "seven_feet",
+          "text": "Will the fence be 7 feet high or taller?",
+          "chips": {"Yes": "yes", "No": "no", "Not sure": "depends"}
+        }
+      ],
+      "permit_type": "Residential building permit",
+      "documents": ["Description of the work (scope)", "Project value (cost of the work)"],
+      "forms": [],
+      "rule_source": "city",
+      "notes": "Other City rules (like where a fence can go) may still apply even without a building permit. Ask Permit Services.",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "water_heater",
+      "name": "Water heater replacement",
+      "aliases": ["water heater", "hot water heater", "tankless water heater", "new water heater"],
+      "summary": "Replacing or adding a water heater.",
+      "chart_label": "WATER HEATER",
+      "forms_label": "Plumbing PME - Residential Permit",
+      "permit_required": "yes",
+      "exempt_when": "",
+      "questions": [],
+      "permit_type": "Residential plumbing permit (PME)",
+      "documents": ["Description of the work (scope)", "Project value (cost of the work)"],
+      "forms": [
+        {"name": "Plumbing PME - Residential Permit", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20467/638944807252170000"}
+      ],
+      "rule_source": "city",
+      "notes": "",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "hvac",
+      "name": "Air conditioner, heating or furnace replacement",
+      "aliases": ["air conditioner", "ac unit", "a/c", "hvac", "furnace", "heat pump", "heating system"],
+      "summary": "New or replacement air conditioning, heating or furnace equipment.",
+      "chart_label": "AIR CONDITIONER AND HEATING, INCLUDING FURNACE REPLACEMENT",
+      "forms_label": "Mechanical PME - Residential Permit",
+      "permit_required": "yes",
+      "exempt_when": "",
+      "questions": [],
+      "permit_type": "Residential mechanical permit (PME)",
+      "documents": ["Description of the work (scope)", "Project value (cost of the work)"],
+      "forms": [
+        {"name": "Mechanical PME - Residential Permit", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20463/638944807242600000"}
+      ],
+      "rule_source": "city",
+      "notes": "",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "roof",
+      "name": "Re-roof or roof repair",
+      "aliases": ["re-roof", "reroof", "new roof", "roof replacement", "roof repair", "fix my roof", "replace shingles"],
+      "summary": "Replacing a roof or repairing part of it.",
+      "chart_label": "RE-ROOF",
+      "chart_label_extra": "ROOF REPAIRS",
+      "forms_label": "Reroof - Residential Permit",
+      "permit_required": "depends",
+      "exempt_when": "A re-roof needs a permit. Roof repairs do not when they are less than 10% of the roof or 1,000 square feet, whichever is less.",
+      "questions": [
+        {
+          "id": "small_repair",
+          "text": "Is this a small repair (less than 10% of the roof and under 1,000 square feet), not a full re-roof?",
+          "chips": {"Yes, a small repair": "no", "No, a re-roof or bigger repair": "yes", "Not sure": "depends"}
+        }
+      ],
+      "permit_type": "Residential re-roof permit",
+      "documents": ["Re-Roofing Worksheet (RCB1013)", "Description of the work (scope)", "Project value (cost of the work)"],
+      "forms": [
+        {"name": "Reroof - Residential Permit", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20839/639137457347070000"},
+        {"name": "Roof Repair Policy (RCB1602)", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/17969/637725739608630000"}
+      ],
+      "rule_source": "city",
+      "notes": "",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "solar",
+      "name": "Rooftop solar panels",
+      "aliases": ["solar", "solar panels", "rooftop solar", "pv system", "photovoltaic"],
+      "summary": "Solar panels on a home.",
+      "chart_label": "SOLAR PANELS",
+      "forms_label": "Residential SolarAPP+ Permit Requirements",
+      "permit_required": "yes",
+      "exempt_when": "",
+      "questions": [],
+      "permit_type": "Residential solar (PV) permit through SolarAPP+",
+      "documents": ["SolarAPP+ approval documents (your solar contractor applies in SolarAPP+ first)"],
+      "forms": [
+        {"name": "Residential SolarAPP+ Permit Requirements", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19207/638405011243700000"}
+      ],
+      "rule_source": "city",
+      "notes": "Solar contractors can apply online through SolarAPP+, then submit the SolarAPP+ approval documents to the City in Rancho Cordova Online.",
+      "source_url": "https://www.cityofranchocordova.org/departments/community-development/building-and-safety/forms-and-downloads",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "adu",
+      "name": "ADU or JADU (accessory dwelling unit)",
+      "aliases": ["adu", "jadu", "accessory dwelling unit", "granny flat", "backyard cottage", "in-law unit", "casita"],
+      "summary": "A second, smaller home on the same lot, attached or detached. A JADU is a small unit inside the main home.",
+      "chart_label": "ADU's (Accessory Dwelling Units)",
+      "forms_label": "New Construction (Home/ADU) - Residential Permit",
+      "permit_required": "yes",
+      "exempt_when": "",
+      "questions": [],
+      "permit_type": "New construction (home/ADU) residential permit",
+      "documents": ["Plans; see the handout Preparation of Plans and Specifications (RCB1014)", "Residential Structural Detail Sheets (ADU/JADU)", "Description of the work (scope)", "Project value (cost of the work)"],
+      "forms": [
+        {"name": "New Construction (Home/ADU) - Residential Permit", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20517/638991550114700000"},
+        {"name": "Residential Structural Detail Sheets (ADU/JADU)", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20363/638874936849300000"}
+      ],
+      "rule_source": "city",
+      "notes": "ADUs often involve Planning rules too. Ask Permit Services before you design.",
+      "source_url": "https://www.cityofranchocordova.org/home/showpublisheddocument/18883/638181952446270000",
+      "verified_on": "2026-11-27"
+    }
+  ]
+}

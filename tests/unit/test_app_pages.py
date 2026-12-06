@@ -44,7 +44,7 @@ CHAT_PAGES = [
 DISCLAIMER = "Not official SMUD or City software"
 # City chat pages show CITY_CHAT_DISCLAIMER under the input instead (CITY-007).
 CITY_DISCLAIMER = "Not official City of Rancho Cordova software"
-CITY_CHAT_PAGES = [routes.CITY_GREEN, routes.CITY_FIX]
+CITY_CHAT_PAGES = [routes.CITY_GREEN, routes.CITY_FIX, routes.CITY_PERMIT, routes.CITY_GRANT]
 
 
 def html_texts(at: AppTest) -> list[str]:
@@ -100,17 +100,20 @@ def test_home_lists_all_city_tools_as_cards():
 
 
 @pytest.mark.parametrize(
-    ("path", "feature"),
+    ("path", "feature", "greeting"),
     [
-        (routes.CITY_PERMIT, "Permit helper"),
-        (routes.CITY_GRANT, "Grant navigator"),
+        # These were coming-soon pages until CITY-301 and CITY-401 built them.
+        (routes.CITY_PERMIT, "Permit helper", "What are you planning?"),
+        (routes.CITY_GRANT, "Grant navigator", "What would you like to do?"),
     ],
 )
-def test_city_pages_show_coming_soon_with_feature_name(path, feature):
+def test_student_city_pages_greet_instead_of_coming_soon(path, feature, greeting):
     at = run_page(path)
     assert not at.exception, at.exception
     assert at.title[0].value == feature
-    assert any(f"{feature} is on the way." in m.value for m in at.markdown)
+    texts = [m.value for m in at.markdown]
+    assert any(greeting in text for text in texts)
+    assert not any("is on the way." in text for text in texts)
 
 
 @pytest.mark.parametrize("path", CITY_PAGES)

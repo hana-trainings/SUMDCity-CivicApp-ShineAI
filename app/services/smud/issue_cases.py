@@ -66,7 +66,8 @@ def submit_case(kind: ReportKind, report: StreetlightReport | PowerTheftReport) 
         "source": "Civic App educational demo",
         "report": report.model_dump(),
     }
-    case_file.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    case_json = json.dumps(record, indent=2)
+    case_file.write_text(case_json, encoding="utf-8")
     logger.info("Report Issue case saved: %s type=%s", case_id, kind)  # no personal data
 
     return CaseReceipt(
@@ -76,4 +77,5 @@ def submit_case(kind: ReportKind, report: StreetlightReport | PowerTheftReport) 
         submitted_at=now.isoformat(),
         official_form_url=url,
         case_file=case_file.name,
+        case_json=case_json,
     )

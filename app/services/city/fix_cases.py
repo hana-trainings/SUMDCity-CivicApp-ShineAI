@@ -94,10 +94,19 @@ def submit_request(request: FixRequest) -> FixReceipt:
     if category is None:
         raise ValueError("Unknown RanchoFix category")
     note = area.message if area.status == "maybe" else ""
-    case_id, _ = city_cases.save_city_case(FEATURE, _record(request, category, area.status, note))
+    case_id, path = city_cases.save_city_case(
+        FEATURE, _record(request, category, area.status, note)
+    )
     lines = [
         ("Problem", category.label),
         ("Department", department_text(category)),
         ("Where", location_text(request.location, request.zip_code)),
     ]
-    return FixReceipt(case_id=case_id, lines=lines, link_url=city_cases.connect_url())
+    return FixReceipt(
+        case_id=case_id,
+        lines=lines,
+        link_url=city_cases.connect_url(),
+        case_file=path.name,
+        # Read back what was written, so the download is exactly the saved file.
+        case_json=path.read_text(encoding="utf-8"),
+    )

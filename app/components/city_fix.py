@@ -30,7 +30,14 @@ def render_block(block: dict[str, Any], photo: bytes | None = None) -> None:
         review_card(block["rows"], None, key=None)  # an older card: same rows, no styled key
     elif kind == "fix_receipt":
         data = block["data"]
-        city_receipt(data["case_id"], [tuple(line) for line in data["lines"]], data["link_url"])
+        # Older receipts in a running session may have no saved JSON: then no button.
+        download = (data["case_file"], data["case_json"]) if data.get("case_json") else None
+        city_receipt(
+            data["case_id"],
+            [tuple(line) for line in data["lines"]],
+            data["link_url"],
+            download=download,
+        )
 
 
 def _row(label: str, value: str) -> str:

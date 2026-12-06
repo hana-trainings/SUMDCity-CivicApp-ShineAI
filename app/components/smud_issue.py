@@ -87,4 +87,13 @@ def case_receipt(data: dict[str, Any]) -> None:
             st.link_button(
                 "Official SMUD form", data["official_form_url"], icon=":material/open_in_new:"
             )
+        if data.get("case_json"):
+            st.download_button(
+                "Download case file (JSON)",
+                data=data["case_json"],
+                file_name=data["case_file"],
+                mime="application/json",
+                icon=":material/download:",
+                key=f"case_download_{data['case_id']}",
+            )
         st.caption(data["demo_note"])

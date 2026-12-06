@@ -1,6 +1,73 @@
 {
   "last_updated": "2026-11-27",
   "note": "RanchoGrant data (doc 04 7.2), hand-maintained from the City pages saved on 2026-11-27. Cycle dates are last known values; the app must show past cycles as closed and always show when this data was last refreshed.",
+  "questions_note": "Hand-written eligibility questions for the Grant navigator chat (CITY-403). Chip labels map to the values the rules use; keywords let one typed sentence answer several questions. Not City facts. The purpose chips are the CEIF criteria below plus 'Something else'.",
+  "questions": [
+    {
+      "id": "org_type",
+      "text": "What kind of group are you?",
+      "chips": {
+        "Nonprofit 501(c)(3)": "nonprofit",
+        "Community group or club": "community_group",
+        "Service organization": "service_organization",
+        "School group": "school_group",
+        "Business": "business",
+        "Individual": "individual"
+      },
+      "keywords": {
+        "nonprofit": ["nonprofit", "non profit", "501c3", "501 c 3", "charity"],
+        "community_group": ["community group", "club", "neighborhood group", "neighborhood association", "volunteer group"],
+        "service_organization": ["service organization", "service club", "kiwanis", "rotary", "soroptimist", "lions club"],
+        "school_group": ["school group", "pta", "pto", "booster club", "student club"],
+        "business": ["business", "company", "my shop", "my store"],
+        "individual": ["individual", "just me", "by myself", "on my own"]
+      }
+    },
+    {
+      "id": "benefits_rc",
+      "text": "Does the project benefit people in Rancho Cordova?",
+      "chips": {"Yes": "yes", "Partly": "partly", "No": "no"},
+      "keywords": {
+        "yes": ["in rancho cordova", "rancho cordova residents", "for rancho cordova", "our city"],
+        "partly": ["partly", "some of the people", "whole county", "all of sacramento"]
+      }
+    },
+    {
+      "id": "purpose",
+      "text": "What is the project mostly about?",
+      "chips_from": "ceif.criteria",
+      "keywords": {
+        "Arts, Culture, History, and Entertainment": ["art", "arts", "mural", "music", "concert", "theater", "history", "culture", "festival"],
+        "Children and Youth": ["youth", "kids", "children", "teens", "after school"],
+        "Civic Engagement": ["civic", "voter education", "town hall", "volunteering"],
+        "Community Pride": ["community pride", "clean up", "cleanup", "beautification", "neighborhood pride"],
+        "Education": ["education", "tutoring", "classes", "workshop", "literacy"],
+        "Public Safety": ["public safety", "safety", "crime prevention", "first aid"],
+        "Quality of Life": ["quality of life", "seniors", "health", "food", "garden"],
+        "Sports": ["sports", "soccer", "baseball", "basketball", "league", "swim"]
+      }
+    },
+    {
+      "id": "free_and_open",
+      "text": "Is it a one-time event or project that is free and open to the public?",
+      "chips": {"Yes": "yes", "No": "no", "Not sure": "not_sure"},
+      "keywords": {
+        "yes": ["free and open", "free to the public", "open to the public", "free event", "free community event"],
+        "no": ["charge admission", "tickets cost", "members only", "ongoing program"]
+      }
+    },
+    {
+      "id": "amount",
+      "text": "About how much funding do you need?",
+      "chips": {"Up to 5,000 dollars": "up_to_5000", "5,000 to 10,000 dollars": "5000_to_10000", "Over 10,000 dollars": "over_10000", "Not sure": "not_sure"},
+      "amount_top": {"up_to_5000": 5000, "5000_to_10000": 10000, "over_10000": null}
+    }
+  ],
+  "red_flags": [
+    {"keywords": ["political", "campaign", "candidate", "election", "party fundraiser"], "reason": "Programs here don't fund activities that promote political candidates, parties or campaigns."},
+    {"keywords": ["salary", "salaries", "pay our staff", "operating costs", "rent for our office"], "reason": "These programs generally don't pay salaries or ongoing operating costs."},
+    {"keywords": ["fundraiser", "fundraising", "raise money for"], "reason": "Fundraising for another cause or organization is usually not funded."}
+  ],
   "programs": [
     {
       "id": "ceif",
@@ -129,6 +196,8 @@
       "summary": "Federal HUD funding the City uses for needed community services, including programs for seniors and disadvantaged youth, and capital projects.",
       "who_can_apply": ["nonprofit"],
       "who_can_apply_text": "Organizations proposing programs or projects that meet federal CDBG rules. Ask the Housing Division whether your project qualifies.",
+      "needs_staff_review": true,
+      "fit_note": "For programs that mainly serve low- and moderate-income residents.",
       "must_benefit_rancho_cordova": true,
       "grant_types": ["Public service programs (for example seniors, disadvantaged youth)", "Capital improvement projects"],
       "criteria": [],

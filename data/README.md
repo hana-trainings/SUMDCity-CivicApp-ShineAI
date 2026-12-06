@@ -66,6 +66,7 @@ website blocks automated tools, so these files were not scraped. Every entry has
 | 2026-11-27 | all `city/` files | First version (CITY-006) |
 | 2026-11-28 | `waste_guide.json` | Added `safety.emergency_words` and `safety.dont_touch_words` (CITY-204) so the trainer can review the safety triggers, like `issue_keywords.json`. No facts changed |
 | 2026-11-28 | `fix_safety.json` | Added `hazard_groups` (word groups, any order) after a live check found "a tree fell and is blocking the road" missed the exact phrases. No facts changed |
+| 2026-12-06 | `grants.json` | Added `questions` and `red_flags` (CITY-403, CITY-404): hand-written chip labels and keyword rules for the Grant navigator chat. On CDBG, added `needs_staff_review: true` (the federal rules can't be checked by our questions) and `fit_note` (the wording from story CITY-405 AC3). No dates, amounts or contacts changed, so `last_updated` stays 2026-11-27 |
 
 ## Changes from the original SMUD files
 

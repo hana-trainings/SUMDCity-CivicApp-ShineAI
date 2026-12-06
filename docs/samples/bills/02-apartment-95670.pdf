@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 507 >>
+stream
+BT /F1 12 Tf 72 720 Td 16 TL (SMUD Residential Electric Bill) Tj T* (Sacramento Municipal Utility District) Tj T* (PO Box 15555, Sacramento CA 95852) Tj T* () Tj T* (Customer: Jordan Lee) Tj T* (Account Number: 0000-3333-4444) Tj T* (Service Address: 2200 Demo Ave Apt 12, Rancho Cordova CA 95670) Tj T* (Billing Period: 10/01/2026 - 10/31/2026) Tj T* () Tj T* (Electricity Usage: 420 kWh) Tj T* (Amount Due: $78.35) Tj T* () Tj T* (DEMO BILL - sample data for the Civic App, not a real SMUD bill.) Tj T* ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000799 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+869
+%%EOF

@@ -104,6 +104,9 @@ class CaseReceipt(BaseModel):
     submitted_at: str  # ISO 8601, UTC
     official_form_url: str | None = None
     case_file: str
+    # The exact JSON text that was saved, so the receipt can offer it as a download. On a
+    # hosted demo the server's disk can't be opened, but the browser can download this.
+    case_json: str = ""
     demo_note: str = DEMO_NOTE
 
 

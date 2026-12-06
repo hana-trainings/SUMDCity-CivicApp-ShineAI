@@ -61,3 +61,6 @@ def test_full_report_shows_confirm_card_and_receipt(cases_dir):
     assert not at.exception, at.exception
     assert "Report saved" in page_text(at)
     assert len(list(cases_dir.glob("case_*.json"))) == 1
+    # The saved JSON can be downloaded from the receipt (the hosted demo has no file access).
+    labels = [element.proto.label for element in at.get("download_button")]
+    assert "Download case file (JSON)" in labels

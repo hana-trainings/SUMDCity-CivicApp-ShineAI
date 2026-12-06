@@ -67,3 +67,7 @@ class FixReceipt(BaseModel):
     case_id: str
     lines: list[tuple[str, str]]  # (label, value) rows for city_receipt
     link_url: str  # Rancho Cordova Connect
+    case_file: str = ""  # e.g. "city_RCC-20261206-ABC123.json"
+    # The exact JSON text that was saved, for the receipt's download button (on a hosted
+    # demo the server's disk can't be opened, but the browser can download this).
+    case_json: str = ""

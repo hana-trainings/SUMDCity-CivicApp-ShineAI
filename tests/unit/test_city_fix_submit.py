@@ -188,3 +188,14 @@ def test_page_shows_the_demo_receipt_with_connect_link(cases_dir):
     buttons = [element.proto.label for element in at.get("link_button")]
     assert "Rancho Cordova Connect" in buttons
     assert len(saved_files(cases_dir)) == 1
+    # The saved JSON can be downloaded from the receipt (the hosted demo has no file access).
+    labels = [element.proto.label for element in at.get("download_button")]
+    assert "Download case file (JSON)" in labels
+
+
+def test_receipt_carries_the_exact_saved_json(cases_dir):
+    receipt = fix_cases.submit_request(request())
+    [path] = saved_files(cases_dir)
+    assert receipt.case_file == path.name
+    assert receipt.case_json == path.read_text(encoding="utf-8")
+    assert json.loads(receipt.case_json)["case_id"] == receipt.case_id

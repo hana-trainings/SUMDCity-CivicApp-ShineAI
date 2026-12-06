@@ -33,6 +33,13 @@ def test_case_id_format():
     assert issue_cases.new_case_id() != issue_cases.new_case_id()
 
 
+def test_receipt_carries_the_exact_saved_json(cases_dir):
+    receipt = issue_cases.submit_case("streetlight", streetlight())
+    path = cases_dir / receipt.case_file
+    assert receipt.case_json == path.read_text(encoding="utf-8")
+    assert json.loads(receipt.case_json)["case_id"] == receipt.case_id
+
+
 def test_submit_writes_case_file(cases_dir):
     receipt = issue_cases.submit_case("streetlight", streetlight())
     path = cases_dir / f"case_{receipt.case_id}.json"

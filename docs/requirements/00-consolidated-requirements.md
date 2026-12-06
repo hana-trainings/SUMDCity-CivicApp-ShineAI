@@ -2,7 +2,7 @@
 
 **Project:** SMUD + City Civic App (repo `SUMDCity-CivicApp-ShineAI`)
 **Purpose:** Educational demo that brings SMUD energy tools and City services together in one Streamlit app. It is the final project for the AI cohort: the trainer builds the base app, then students add features from extra stories.
-**Stack:** Streamlit + Python 3.12 · OpenAI (chat turns) · JSON seed files (no database for SMUD features)
+**Stack:** Streamlit + Python 3.12 · OpenAI (chat turns, vision, moderation) · JSON seed files (no database)
 **Guiding rule:** Keep the architecture simple. Students have 12 to 14 weeks of AI and programming experience.
 
 > **Source of truth for SMUD features:** [source/smud-streamlit-rebuild-requirements.md](source/smud-streamlit-rebuild-requirements.md) (v1.1, 2026-11-27).
@@ -15,8 +15,10 @@
 | [01 - SMUD Features & User Stories](01-smud-features-user-stories.md) | Shared foundation stories (CORE) and SMUD stories with acceptance criteria |
 | [02 - UI / UX Requirements](02-ui-ux-requirements.md) | **Common to all features (SMUD and City):** visual design, design tokens, components, chat design, screens, accessibility |
 | [03 - Non-Functional Requirements](03-non-functional-requirements.md) | Secrets, safety, privacy, LLM rules, performance, testing, deployment |
-| [04 - Rancho Cordova City Features](04-city-features-placeholder.md) | **Placeholder.** City requirements will be supplied by the trainer |
-| [05 - SMUD Data Refresh Tool](05-smud-data-refresh-tool.md) | **Planned (SMUD-701).** Trainer tool that safely refreshes `data/smud/` from smud.org: preview first, validation, change log |
+| [04 - Rancho Cordova City Features](04-city-features.md) | City features RanchoFix, RanchoGreen, RanchoPermit, RanchoGrant: behavior, data, trainer stories |
+| [05 - SMUD Data Refresh Tool](05-smud-data-refresh-tool.md) | **Planned (SMUD-701).** Trainer tool that refreshes `data/smud/` from smud.org when run: validation, change log, `--preview` |
+| [06 - City Data Refresh Tool](06-city-data-refresh-tool.md) | **Planned (CITY-701 to 705).** Trainer tool that refreshes `data/city/permits.json` when run; uses browser-saved pages because the City site blocks automated tools |
+| [Work planner](../planning/rancho-work-planner.md) · [Student stories](../planning/rancho-student-stories.md) | Who builds what, phases, tracking board · student stories with acceptance criteria and AI prompts |
 | [source/](source/smud-streamlit-rebuild-requirements.md) | Original SMUD specification, copied unchanged |
 
 ---
@@ -28,14 +30,15 @@
 3. **Chat-first** for every SMUD module. Report Issue must never become a long form (source §6.3.0).
 4. Look **professional and modern** across all features, well beyond Streamlit's default look (doc 02).
 5. Safety first: emergencies never create a normal case (source §6.3.1).
-6. Leave room for City features (doc 04) that reuse the same shell, components and style.
+6. City features (doc 04) reuse the same shell, components, style and safety habits, and add photo AI.
 
 ## 2. Users
 
 | Persona | Who | Main needs |
 |---|---|---|
 | **SMUD customer** | Sacramento-area resident or small business | Understand their bill, report a streetlight or theft safely, find rebates, save on peak hours |
-| **City resident** | Rancho Cordova resident (details in doc 04) | To be defined |
+| **City resident** | Rancho Cordova resident (doc 04 §2) | Report street problems, sort waste correctly, understand permits |
+| **Community organization** | Local nonprofit, school group or club (doc 04 §2) | Find City funding, check preliminary eligibility, prepare an application |
 | **Trainer** | Builds the base app, writes the student stories | Clean layers, clear contracts, easy demo |
 | **Student developer** | Cohort member building extra stories | Simple patterns to copy, tests that run offline, clear rules |
 
@@ -52,7 +55,12 @@ There are **no user accounts** (source §1, §13).
 | 4 | Incentive Finder (catalog + live smud.org) | SMUD | SMUD-401, SMUD-402 | §6.4 |
 | 5 | Incentive Finder: live search only | SMUD | SMUD-501 | §6.5 |
 | 6 | Equipment Advisor (time-of-use savings) | SMUD | SMUD-601 | §6.6 |
-| 7 | City features | City | CITY-xxx (reserved) | Doc 04, to come |
+| 7a | Shared City pieces (photo input, vision, moderation, City area, demo cases, seed data) | City | CITY-001 to 007 (trainer) | Doc 04 §3 |
+| 7b | RanchoFix: report a street problem | City | CITY-101 to 106 (trainer), CITY-121 to 125 (students) | Doc 04 §4 |
+| 7c | RanchoGreen: recycling helper | City | CITY-201 to 204 (trainer), CITY-221 to 225 (students) | Doc 04 §5 |
+| 7d | RanchoPermit: permit helper | City | CITY-301 to 310, 321 to 324 (students) | Doc 04 §6 |
+| 7e | RanchoGrant: grant navigator | City | CITY-401 to 410 (students) | Doc 04 §7 |
+| 7f | City data refresh tool (permits) | City data | CITY-701 to 705 (trainer) | Doc 06 |
 | 8 | Data refresh tool (trainer command line, not in the app) | SMUD data | SMUD-701 (planned) | §8.2, doc 05 |
 
 ## 4. UI/UX summary (doc 02)
@@ -92,7 +100,7 @@ each file, what uses it, and every change made to the copies.
 | `issue_forms.json` | Case receipt (official URLs) |
 | `metadata.json` | "Data last updated" caption |
 
-City data will go in `data/city/`. Runtime output: `data/submitted_cases/case_<case_id>.json` (git-ignored; only `.gitkeep` is committed).
+City data lives in `data/city/` (doc 04 §3.2 and §8, story CITY-006): `city_area.json`, `city_contacts.json`, `fix_categories.json`, `fix_safety.json`, `waste_guide.json`, `permits.json`, `grants.json`. City demo requests are saved as `data/submitted_cases/city_<RCC-id>.json` (git-ignored). Runtime output: `data/submitted_cases/case_<case_id>.json` (git-ignored; only `.gitkeep` is committed).
 
 **Data rules:** business and safety data (rates, ZIPs, phones, programs, emergency keywords) live in JSON;
 language-parsing helpers (skip/confirm phrases, nicknames, date patterns) stay as constants in their service file.
@@ -126,20 +134,24 @@ Source acceptance criteria that mention `streamlit run Home.py` are met by `stre
 | D3 | OpenAI is the LLM provider, model from `OPENAI_MODEL` (default `gpt-4o-mini`). | Source §3.2, §4.3 |
 | D4 | `layout="centered"` for the whole app. | Chat-first pages read best at a fixed reading width; doc 02 §6 |
 | D5 | New packages added to `requirements.txt`, pinned: `openai`, `pydantic`, `httpx`, `pdfplumber`, `beautifulsoup4`. | Source §4.1 |
+| D6 | **No database and no sign-in for City features either.** City requests are local JSON files with demo reference numbers `RCC-YYYYMMDD-XXXXXX`, never sent to the City (answers Q2). | Simplest; same pattern as SMUD cases |
+| D7 | Photo AI uses the same OpenAI key and model (`gpt-4o-mini` reads images); every photo and City message passes OpenAI moderation first; photos are stripped of metadata and never saved. `pillow` is pinned. | Teaches vision safely; training groups may include minors |
+| D8 | The AI suggests, data decides: departments, bins, permit answers, eligibility and deadlines come from `data/city/`. | Same as SMUD NFR-LLM-02 |
+| D9 | Running a refresh tool refreshes the data (validated writes; `--preview` to only look). The City tool never bypasses the City site's bot blocking and uses browser-saved pages instead. | Trainer request 2026-11-27; research found HTTP 403 for automated requests |
 
 ## 8. Scope
 
-**In scope:** everything in section 3 except City (row 7) and the data refresh tool (row 8, specified but built later), seed data, offline unit tests, local run and Streamlit Community Cloud.
+**In scope:** everything in section 3 (City rows 7a to 7f per the work planner; the refresh tools, rows 7f and 8, are built by the trainer), seed data, offline unit tests, local run and Streamlit Community Cloud.
 
-**Out of scope (source §13):** Carbon Calculator; real SMUD OMS or form submission; user accounts; Green Button; weather API; neighbor-level data; FastAPI/Jinja UI; CCA bill comparison UI; production eligibility decisions.
+**Out of scope (source §13):** Carbon Calculator; real SMUD OMS or form submission; user accounts; Green Button; weather API; neighbor-level data; FastAPI/Jinja UI; CCA bill comparison UI; production eligibility decisions. City: everything in doc 04 §10 (sending to City systems, saving photos, fees, approvals, grant decisions, bypassing website protection).
 
 ## 9. Open questions
 
 | # | Question | Default if not answered |
 |---|---|---|
-| Q1 | Is "Rancho CITY" the **City of Rancho Cordova**? | Yes; doc 04 uses that name |
-| Q2 | Will City features need a database (Supabase) or sign-in? | Unknown until doc 04 is filled; if yes, restore `app/services/supabase_client.py` from the first commit (decision D2) |
-| Q3 | Which stories does the trainer build, and which go to students? | Trainer builds all CORE stories plus SMUD-101, SMUD-201, SMUD-203, SMUD-301, SMUD-302, SMUD-303 and SMUD-305 as the worked examples; the rest become student stories (record the split in `docs/planning/`) |
+| Q1 | Is "Rancho CITY" the **City of Rancho Cordova**? | **Answered: yes** |
+| Q2 | Will City features need a database (Supabase) or sign-in? | **Answered: no** (decision D6) |
+| Q3 | Which stories does the trainer build, and which go to students? | **Answered (City):** trainer builds shared City pieces, RanchoGreen, RanchoFix and the City refresh tool; students build RanchoPermit, RanchoGrant and the extensions. See `docs/planning/rancho-work-planner.md`. SMUD features are already built |
 | Q4 | Brand name shown in the app? | "Civic App" for the shell, "SMUD Assistant" as the SMUD section's assistant name (source §6.1). No official SMUD or City logos (doc 03 NFR-BRAND-01) |
 | Q5 | Is the folder name `SUMDCity` intentional (vs `SMUDCity`)? | Keep as is |
 
@@ -151,8 +163,10 @@ Source acceptance criteria that mention `streamlit run Home.py` are met by `stre
 4. SMUD-201 to SMUD-203 Bill Comparison.
 5. SMUD-601 Equipment Advisor.
 6. SMUD-401, SMUD-402, SMUD-501 incentives.
-7. SMUD-701 data refresh tool (doc 05), before the data gets older than one rate season.
-8. City features once doc 04 is complete.
+7. City Phase 0: shared City pieces and seed data (CITY-001 to 007).
+8. City Phase 1: RanchoGreen (CITY-201 to 204), then RanchoFix (CITY-101 to 106).
+9. City Phase 2: permit data refresh tool (CITY-701 to 704, doc 06); then SMUD-701 (doc 05) reusing its helpers.
+10. City Phase 3: student stories (RanchoPermit, RanchoGrant, extensions), see the work planner.
 
 The safety gate comes before any issue intake so it can never be skipped.
 
@@ -166,5 +180,10 @@ The safety gate comes before any issue intake so it can never be skipped.
 | Report Issue | SMUD-301 to 306 | S3 | NFR-SAFE-01 to 04, NFR-PRIV-03, NFR-LLM-02 | Report Issue |
 | Incentives | SMUD-401, 402, 501 | S4, S5 | NFR-EXT-01 to 03, NFR-LLM-03 | Incentives |
 | Equipment Advisor | SMUD-601 | S6 | NFR-DATA-01 | Equipment |
-| City | CITY-xxx | S7 | All | Doc 04 |
+| City shared pieces | CITY-001 to 007 | S0, S1, S7 | NFR-IMG, NFR-MOD, NFR-CITY-01, 02 | Doc 04 §3 |
+| RanchoFix | CITY-101 to 106, 121 to 125 | S9 | NFR-CITY-02, 05, NFR-IMG-01 to 03 | Doc 04 §4 |
+| RanchoGreen | CITY-201 to 204, 221 to 225 | S10 | NFR-CITY-01, 04, NFR-MOD-02 | Doc 04 §5 |
+| RanchoPermit | CITY-301 to 310, 321 to 324 | S11 | NFR-CITY-03, 04, NFR-LLM-03 | Doc 04 §6 |
+| RanchoGrant | CITY-401 to 410 | S12 | NFR-CITY-03, 04, NFR-LLM-03 | Doc 04 §7 |
+| City data refresh tool | CITY-701 to 705 (doc 06) | — (command line) | NFR-DATA-05, 06 | Doc 06 |
 | Data refresh tool | SMUD-701 (doc 05) | — (command line) | NFR-DATA-01, 04, 05, NFR-EXT-01 | §8.2 |

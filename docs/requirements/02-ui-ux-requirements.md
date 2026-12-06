@@ -4,7 +4,7 @@
 |---|---|
 | **Applies to** | **Every page**: shared shell, all SMUD modules, and all future City features (doc 04). City stories must reuse these tokens and components, not create new ones |
 | **Audience** | Trainer and students building pages; anyone reviewing a UI pull request |
-| **Related docs** | [00 Consolidated](00-consolidated-requirements.md) · [01 SMUD Stories](01-smud-features-user-stories.md) · [03 Non-functional](03-non-functional-requirements.md) · [04 City](04-city-features-placeholder.md) |
+| **Related docs** | [00 Consolidated](00-consolidated-requirements.md) · [01 SMUD Stories](01-smud-features-user-stories.md) · [03 Non-functional](03-non-functional-requirements.md) · [04 City](04-city-features.md) |
 | **How it was made** | Design system generated with the `ui-ux-pro-max` skill (query: government public utility citizen services portal; variance 3, motion 3, density 5), adapted to Streamlit's limits using the `developing-with-streamlit` theme and chat references. All color pairs below were checked for WCAG contrast |
 
 > Streamlit's default look is generic. This document defines the extra layer that makes the app look
@@ -100,7 +100,13 @@ Material Symbols only (`:material/name:`), never emoji. Each icon appears with a
 | Incentive Finder | `savings` |
 | Incentive live search | `travel_explore` |
 | Equipment Advisor | `schedule` |
-| City section (placeholder) | `apartment` |
+| City section | `apartment` |
+| Report a street problem (RanchoFix) | `construction` |
+| Recycling helper (RanchoGreen) | `recycling` |
+| Permit helper (RanchoPermit) | `assignment` |
+| Grant navigator (RanchoGrant) | `volunteer_activism` |
+| Add a photo | `photo_camera` |
+| Checklist download | `download` |
 | Assistant avatar | `support_agent` · User avatar: `person` |
 | Emergency | `warning` · phone links `call` |
 | Estimate / preliminary label | `info` |
@@ -131,7 +137,7 @@ Key naming: `snake_case` for one-off containers (`site_header`, `emergency_panel
 | **Page header** | `page_header(title, subtitle, icon, section)` | Compact: icon + H1 + one-line muted subtitle, 5 px left bar in the section accent, no card | Every page |
 | **Module card** | `module_card(title, desc, icon, page, section, badge=None)` | White card, accent top stripe, icon tile, title, one line, full-width secondary button "Open" or "Coming soon" badge | Home |
 | **Safety strip** | `safety_strip()` | `danger-bg`, left 6 px `danger` border, `warning` icon, "Power line down or sparking? Stay 35 ft away and call 911." + link | Home, Report Issue intro |
-| **Chat panel** | `chat_panel(module_key, start, respond, placeholder=, render_block=, uses_llm=)` | Open layout (§7): Start over + progress caption, borderless auto-scrolling conversation (assistant = avatar + plain text; you = blue bubble on the right), chips, input in the page flow, one-line disclaimer | All SMUD modules (CORE-06) |
+| **Chat panel** | `chat_panel(module_key, start, respond, placeholder=, render_block=, uses_llm=, disclaimer=)` | Open layout (§7): Start over + progress caption, borderless auto-scrolling conversation (assistant = avatar + plain text; you = blue bubble on the right), chips, input in the page flow, one-line disclaimer | All chat modules (CORE-06); City pages pass `disclaimer=CITY_CHAT_DISCLAIMER` (CITY-007) |
 | **Quick-reply chips** | inside chat panel, `st.pills` | Pill-shaped, `primary` when selected; multi-select steps add a primary "Send" button | Enum steps |
 | **Confirm card** | `confirm_card(rows)` | White card, `primary` left border, title "Please check your report", two-column label/value rows (labels muted), chips "Submit report" (primary) and "Change something" | Report Issue |
 | **Case receipt** | `case_receipt(case)` | `success-bg` card, `check_circle`, "Report saved", case ID large monospace with copy, timestamp, official form link button, demo disclaimer | Report Issue |
@@ -144,7 +150,11 @@ Key naming: `snake_case` for one-off containers (`site_header`, `emergency_panel
 | **Disclaimer footer** | `page_footer()` / `disclaimer_footer()` | `surface-muted` box, 14 px muted text, `info` icon, three lines from §9.3. Skipped on chat pages, which show `chat_disclaimer()` under the input | Pages without chat |
 | **Setup needed card** | `setup_needed(missing)` | Neutral card with `settings` icon, names the missing setting and the steps to fix it | When `OPENAI_API_KEY` is missing |
 | **Coming soon panel** | `coming_soon(title, link=None)` | Muted card, `schedule` icon, one line, optional official link | City pages, pole graffiti |
-| **Data vintage caption** | `data_vintage()` | `st.caption` "Data last updated: Jul 14, 2026" | Home, results |
+| **Data vintage caption** | `data_vintage()` / `data_freshness(last_updated)` | `st.caption` "Data last updated: Jul 14, 2026". City pages: "Data last refreshed: Nov 27, 2026" with an `info` icon and a tooltip (`help=`) saying the data was copied from official pages on that date, may have changed, and to check the official page | Home, results, every City page (doc 04 §3.3) |
+| **Photo input** | `photo_input(key)` (`app/components/photo.py`) | Expander "Add a photo" with `photo_camera` icon; tabs **Take photo** (`st.camera_input`) / **Upload photo** (`st.file_uploader`); small preview; caption "Please don't include faces or license plates." Sits above the chat | RanchoFix, RanchoGreen (CITY-003) |
+| **City receipt** | `city_receipt(id, lines)` | Same look as Case receipt; label "Demo reference number", the RCC- ID in monospace, department, link button "Rancho Cordova Connect", and the City receipt disclaimer (§9.3) | RanchoFix (CITY-005) |
+| **Answer card** | `answer_card(title, badge, lines, links)` | White card, `accent-city` left border, a badge (bin, "Permit likely required", "Likely eligible") shown with icon **and** words, short lines, official link buttons | RanchoGreen, RanchoPermit, RanchoGrant |
+| **Checklist** | `checklist(items, key, download_name)` | `st.checkbox` per item (state per page key), then `st.download_button` (`download` icon) that saves the list as a `.md` file | RanchoPermit, RanchoGrant |
 
 ## 6. Layout and information architecture
 
@@ -159,8 +169,11 @@ Sidebar (navy, st.navigation)
 │   ├── Incentive finder
 │   ├── Incentive live search
 │   └── Equipment advisor
-└── Rancho Cordova
-    └── City services (coming soon)   ← replaced by real pages from doc 04
+└── Rancho Cordova (doc 04)
+    ├── Report a street problem      (RanchoFix, base app)
+    ├── Recycling helper             (RanchoGreen, base app)
+    ├── Permit helper                (RanchoPermit, student; coming soon until built)
+    └── Grant navigator              (RanchoGrant, student; coming soon until built)
 ```
 
 - Navigation in the sidebar; on mobile Streamlit collapses it to a menu button.
@@ -208,7 +221,7 @@ Navy sidebar navigation, app header band, disclaimer footer on every page.
 ### S1 Home
 - Hero card (white, accent stripe): "Your civic helper for energy and city services", one-line purpose, demo note.
 - Safety strip.
-- "SMUD tools" heading + 5 module cards (2-column grid). "Rancho Cordova" heading + 1 coming-soon card.
+- "SMUD tools" heading + 5 module cards (2-column grid). "Rancho Cordova" heading + 4 City cards (built pages open; others show "Coming soon"), CITY-001.
 - Data vintage caption.
 
 ### S2 Bill comparison
@@ -233,8 +246,22 @@ Navy sidebar navigation, app header band, disclaimer footer on every page.
 - Chat panel with appliance chips (multi-select) and "Do you run them weekdays 5–8 PM?" yes/no chips.
 - Results: peak-window note card, table (appliance, peak $/hr, off-peak $/hr, monthly savings) with currency formatting, total savings metric, Estimate label.
 
-### S7 City placeholder
-Page header with `accent-city`, coming-soon panel "City services are on the way." Replaced by doc 04 screens; those screens must use this document.
+### S7 City coming soon
+Page header with `accent-city`, coming-soon panel "<Feature> is on the way." Used by any City page whose stories are not built yet.
+
+### S9 Report a street problem (RanchoFix, doc 04 §4)
+- Photo input above the chat; greeting chips "Pothole", "Sidewalk", "Graffiti", "Illegal dumping", "Something else".
+- **States:** greeting · photo read ("This looks like a pothole. Is that right?") · choose category · collecting (progress caption) · review card (with photo thumbnail, "Edit description") · receipt (City receipt) · emergency (emergency panel, 911 + Public Works 24-hour line) · outside City (soft message + County / Sacramento 311) · photo refused (content check).
+
+### S10 Recycling helper (RanchoGreen, doc 04 §5)
+- Photo input above the chat; chips "Pizza box", "Battery", "Old phone", "Plastic bag".
+- **States:** answer card (bin badge with icon + words, tip, data date) · choose bin · safety note first (dangerous items) · drop-off list (name, address, hours, `tel:` link).
+
+### S11 Permit helper (RanchoPermit, doc 04 §6)
+- Chat only. **States:** greeting · question with chips · answer card ("Permit likely required" / "Likely no permit" / "Depends") · checklist with download · project not listed (Permit Services contact card) · confirm line on every answer.
+
+### S12 Grant navigator (RanchoGrant, doc 04 §7)
+- Chat only. **States:** greeting · eligibility questions · result card ("Likely eligible" / "Likely not eligible" / "Check with City staff" + reasons) · matching programs · checklist with download · deadlines card (days left, or "last cycle closed") · draft proposal (editable text area + download, labeled "Draft").
 
 ### S8 System states (all pages)
 Setup needed card · generic error ("Something went wrong. Please try again." + Start over) · loading (compact status) · toast for small confirmations (e.g. "Report saved").
@@ -257,6 +284,13 @@ Pages without chat (Home, City) show the full footer box:
 
 Chat pages show one line under the input instead (`CHAT_DISCLAIMER` in `layout.py`):
 "Educational demo. Not official SMUD or City software. Estimates only; reports aren't sent to SMUD."
+
+City chat pages use `CITY_CHAT_DISCLAIMER` (CITY-007):
+"Educational demo. Not official City of Rancho Cordova software. Demo reference numbers are not real and nothing is sent to the City."
+
+City receipt (RanchoFix): "This is not a real City number. Your request was saved on this computer for the demo and was **not** sent to the City. To report it for real, use Rancho Cordova Connect."
+
+Permit and grant answers end with: "Preliminary information only. Confirm with the City before you start or apply."
 Results still carry their own Estimate / Preliminary label.
 
 ## 10. Theme configuration and stylesheet

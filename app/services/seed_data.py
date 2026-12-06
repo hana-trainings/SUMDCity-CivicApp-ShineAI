@@ -42,3 +42,14 @@ def data_vintage() -> str:
         return str(load_json("smud/metadata.json").get("last_refreshed", "unknown"))
     except SeedDataError:
         return "unknown"
+
+
+def last_updated(relative_path: str) -> str:
+    """The `last_updated` date of one data file, e.g. "2026-11-27" ("unknown" if absent).
+
+    City pages show it as "Data last refreshed" (doc 04 section 3.3, NFR-CITY-04).
+    """
+    try:
+        return str(load_json(relative_path).get("last_updated", "unknown"))
+    except SeedDataError:
+        return "unknown"

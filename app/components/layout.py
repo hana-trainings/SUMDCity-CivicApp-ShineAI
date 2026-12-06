@@ -3,6 +3,7 @@
 Pages call these; they never write CSS or raw HTML themselves.
 """
 
+from datetime import date
 from html import escape
 from typing import Literal
 
@@ -30,6 +31,17 @@ CHAT_DISCLAIMER = (
     "Educational demo. Not official SMUD or City software. "
     "Estimates only; reports aren't sent to SMUD."
 )
+# City chat pages use this line instead (CITY-007, doc 04 section 3.4, doc 02 section 9.3).
+CITY_CHAT_DISCLAIMER = (
+    "Educational demo. Not official City of Rancho Cordova software. "
+    "Demo reference numbers are not real and nothing is sent to the City."
+)
+# Tooltip for the City "Data last refreshed" caption (doc 04 section 3.3). {date} is filled in.
+DATA_FRESHNESS_HELP = (
+    "This information was copied from official City pages on {date}. "
+    "It may have changed since then. Check the official page or call the City "
+    "before you rely on it."
+)
 # Set during a run when a chat page already showed CHAT_DISCLAIMER, so the shell skips
 # the big footer box (it would otherwise appear between the chat and the input).
 _DISCLAIMER_SHOWN_KEY = "_chat_disclaimer_shown"
@@ -49,9 +61,12 @@ def start_page() -> None:
     st.session_state[_DISCLAIMER_SHOWN_KEY] = False
 
 
-def chat_disclaimer() -> None:
-    """The one-line disclaimer under a chat input. Replaces the footer box on chat pages."""
-    st.html(f'<p class="ca-chat-disclaimer">{escape(CHAT_DISCLAIMER)}</p>')
+def chat_disclaimer(text: str = CHAT_DISCLAIMER) -> None:
+    """The one-line disclaimer under a chat input. Replaces the footer box on chat pages.
+
+    SMUD pages use the default; City chat pages pass CITY_CHAT_DISCLAIMER.
+    """
+    st.html(f'<p class="ca-chat-disclaimer">{escape(text)}</p>')
     st.session_state[_DISCLAIMER_SHOWN_KEY] = True
 
 
@@ -113,3 +128,25 @@ def coming_soon(title: str, text: str, link: str | None = None, key: str = "comi
 
 def data_vintage() -> None:
     st.caption(f"Data last updated: {_data_vintage()}")
+
+
+def friendly_date(iso_date: str) -> str:
+    """ "2026-11-27" -> "Nov 27, 2026". Anything that is not an ISO date is shown as-is."""
+    try:
+        day = date.fromisoformat(iso_date)
+    except ValueError:
+        return iso_date
+    return f"{day:%b} {day.day}, {day.year}"
+
+
+def data_freshness(last_updated: str) -> None:
+    """City pages: "Data last refreshed: Nov 27, 2026" with a tooltip (doc 04 section 3.3).
+
+    Pass the `last_updated` value of the data file the page answers from
+    (seed_data.last_updated("city/waste_guide.json")).
+    """
+    shown = friendly_date(last_updated)
+    st.caption(
+        f":material/info: Data last refreshed: {shown}",
+        help=DATA_FRESHNESS_HELP.format(date=shown),
+    )

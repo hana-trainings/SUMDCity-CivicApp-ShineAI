@@ -89,9 +89,9 @@ _CSS = """
 }
 .ca-tel:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
 
-/* ---------- confirm card and case receipt ---------- */
+/* ---------- confirm card and case receipt (SMUD case_receipt, City city_receipt) ---------- */
 .st-key-confirm_card { border-left: 6px solid #2563EB; }
-[class*="st-key-case_receipt"] {
+[class*="st-key-case_receipt"], [class*="st-key-city_receipt"] {
   background: #ECFDF5; border: 1px solid #A7F3D0; border-left: 6px solid #059669;
   border-radius: 14px; padding: 24px;
 }
@@ -116,9 +116,25 @@ _CSS = """
 
 @media (max-width: 640px) {
   [class*="st-key-card-"], .st-key-hero, [class*="st-key-emergency_panel"],
-  [class*="st-key-case_receipt"], .st-key-confirm_card, [class*="st-key-program-"] { padding: 16px; }
+  [class*="st-key-case_receipt"], [class*="st-key-city_receipt"], .st-key-confirm_card, [class*="st-key-program-"] { padding: 16px; }
   .st-key-site_header { padding: 12px 16px; }
   [class*="st-key-msg-user-"] { max-width: 88%; }
+}
+
+/* City answer card (answer_card in app/components/city_cards.py, doc 02 section 5).
+   White card with an accent-city (#4338CA) left border. The badge is st.badge (theme
+   violet = accent-city) with an icon AND words. */
+[class*="st-key-answer-card-"] {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-left: 6px solid #4338CA;
+  border-radius: 14px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 12px rgba(15, 23, 42, .06);
+}
+[class*="st-key-answer-card-"] .ca-answer-title { font-size: 20px; font-weight: 700; color: #0F172A; margin: 0; }
+@media (max-width: 640px) {
+  [class*="st-key-answer-card-"] { padding: 16px; }
 }
 </style>
 """

@@ -1,0 +1,27 @@
+11/27/26, 11:19 PM Forms and Resources | Sample City
+Forms and Resources
+Hand-written sample that mimics a browser PDF print of the City Forms page (not a copy).
+-
+RESIDENTIAL
+Pool and Spa - Residential Permit
+(/home/showpublisheddocument/900/111)
+Reroof - Residential Permit (/home/showpublisheddocument/901/222)
+Mechanical PME - Residential Permit
+(/home/showpublisheddocument/902/333)
+Plumbing PME - Residential Permit
+(/home/showpublisheddocument/903/
+444)
+Residential Structural Detail Sheets
+(/home/showpublisheddocument/904/555)
+-
+COMMERCIAL
+Authorization of Agent to Act on Contractors Behalf for a Sample
+(RCB9999) (/home/showpublisheddocument/905/666)
+To request a meeting, fill out the form here.
+(http://www.cityofranchocordova.org/residents/sample-meeting-form)
+-
+RESOURCES
+Residential Structural Detail Sheets
+(/home/showpublisheddocument/906/777)
+Roof Repair Policy (RCB1602) (/home/showpublisheddocument/907/888)
+https://www.cityofranchocordova.org/departments/sample 1/1

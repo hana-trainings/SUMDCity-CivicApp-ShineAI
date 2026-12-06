@@ -1,12 +1,12 @@
 # SMUD + City Civic App: rules for Claude Code
 
-A Streamlit + Supabase app that combines City of Sacramento and SMUD use cases.
+A Streamlit app that combines City of Rancho Cordova and SMUD use cases.
 It is the final project for an AI cohort: the trainer builds the base app, then
 students add features from their own stories. Keep the architecture simple.
 
 ## Read first
 - Overview and decisions: `docs/requirements/00-consolidated-requirements.md`
-- Stories: `docs/requirements/01-smud-features-user-stories.md` (City: `04-city-features-placeholder.md`)
+- Stories: `docs/requirements/01-smud-features-user-stories.md` (City: `04-city-features.md`; student City stories with prompts: `docs/planning/rancho-student-stories.md`)
 - Look and feel, for EVERY page: `docs/requirements/02-ui-ux-requirements.md` (tokens, components, chat rules, PR checklist)
 - Security, safety, testing: `docs/requirements/03-non-functional-requirements.md`
 - SMUD behavior source of truth: `docs/requirements/source/smud-streamlit-rebuild-requirements.md` (never edit it; it wins on SMUD behavior)
@@ -17,7 +17,7 @@ students add features from their own stories. Keep the architecture simple.
 page (`app/views`) -> service (`app/services`) -> seed JSON in `data/` / OpenAI / smud.org
 Pages never read files or call APIs directly. Reusable UI is in `app/components`. Business rules live in services.
 Styling: theme in `.streamlit/config.toml`, CSS only in `app/components/style.py` with `.st-key-*` selectors, never CSS in `app/views`.
-Safety: the Report Issue emergency check runs before anything else and never creates a case.
+Safety: the Report Issue (SMUD) and RanchoFix (City) emergency checks run before anything else and never create a case. City photos and messages pass the moderation check first; photos are never saved.
 
 ## Rules
 - Build only the story you are asked for. Touch only its files. Ask before changing `app/streamlit_app.py`, `requirements.txt`, service or component signatures, or any merged migration (add a NEW migration file instead).

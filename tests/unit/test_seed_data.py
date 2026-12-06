@@ -2,7 +2,8 @@
 
 import pytest
 
-from app.services.seed_data import SeedDataError, data_vintage, load_json
+from app.components.layout import friendly_date
+from app.services.seed_data import SeedDataError, data_vintage, last_updated, load_json
 
 SMUD_FILES = [
     "smud_territory",
@@ -54,3 +55,19 @@ def test_emergency_keywords_match_the_spec():
         "tree_on_line",
         "damaged_equipment",
     }
+
+
+def test_last_updated_reads_the_file_date():
+    assert (
+        last_updated("city/waste_guide.json") == load_json("city/waste_guide.json")["last_updated"]
+    )
+
+
+def test_last_updated_missing_file_is_unknown():
+    assert last_updated("city/nope.json") == "unknown"
+
+
+def test_friendly_date():
+    assert friendly_date("2026-11-27") == "Nov 27, 2026"
+    assert friendly_date("2026-03-05") == "Mar 5, 2026"
+    assert friendly_date("unknown") == "unknown"

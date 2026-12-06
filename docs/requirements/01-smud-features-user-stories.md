@@ -4,7 +4,7 @@
 |---|---|
 | **Audience** | Trainer and student developers building stories |
 | **Source of truth** | [source/smud-streamlit-rebuild-requirements.md](source/smud-streamlit-rebuild-requirements.md). Section numbers like "§6.3.3" point there |
-| **Related docs** | [00 Consolidated](00-consolidated-requirements.md) · [02 UI/UX](02-ui-ux-requirements.md) · [03 Non-functional](03-non-functional-requirements.md) · [04 City](04-city-features-placeholder.md) |
+| **Related docs** | [00 Consolidated](00-consolidated-requirements.md) · [02 UI/UX](02-ui-ux-requirements.md) · [03 Non-functional](03-non-functional-requirements.md) · [04 City](04-city-features.md) |
 
 How to read a story: **As a** (who) **I want** (what) **so that** (why), then acceptance criteria (AC).
 A story is done only when every AC passes, the screen follows doc 02, and the tests in doc 03 NFR-TEST pass.

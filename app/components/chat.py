@@ -26,7 +26,7 @@ from typing import Any
 
 import streamlit as st
 
-from app.components.layout import chat_disclaimer, setup_needed
+from app.components.layout import CHAT_DISCLAIMER, chat_disclaimer, setup_needed
 from app.models.chat import ChatMessage, ChatState
 from app.services import llm
 from app.utils.log import get_logger
@@ -95,9 +95,7 @@ def _needs_scrolling(state: ChatState) -> bool:
     return size > 5
 
 
-def _draw_messages(
-    module_key: str, state: ChatState, render_block: BlockRenderer | None
-) -> None:
+def _draw_messages(module_key: str, state: ChatState, render_block: BlockRenderer | None) -> None:
     """The conversation, in a borderless area that follows the newest message.
 
     Why a fixed height? Streamlit does not scroll the PAGE after a rerun, so new answers
@@ -159,8 +157,12 @@ def chat_panel(
     placeholder: str = "Type your message",
     render_block: BlockRenderer | None = None,
     uses_llm: bool = True,
+    disclaimer: str = CHAT_DISCLAIMER,
 ) -> ChatState:
-    """Draw the whole chat for one module and handle one user action per run."""
+    """Draw the whole chat for one module and handle one user action per run.
+
+    disclaimer: the line under the input. City pages pass layout.CITY_CHAT_DISCLAIMER.
+    """
     state = get_state(module_key, start)
 
     if uses_llm and not llm.is_configured():
@@ -181,7 +183,7 @@ def chat_panel(
     _draw_messages(module_key, state, render_block)
 
     if state.status == "emergency":
-        chat_disclaimer()
+        chat_disclaimer(disclaimer)
         return state  # safety first: no more normal intake until Start over
 
     with st.container(key=f"chips_{module_key}"):
@@ -190,7 +192,7 @@ def chat_panel(
     # the bottom of the screen, so the one-line disclaimer can go right under it.
     with st.container(key=f"chat_input_bar_{module_key}"):
         typed = st.chat_input(placeholder, key=f"{module_key}_input", submit_mode="disable")
-    chat_disclaimer()
+    chat_disclaimer(disclaimer)
 
     if typed:
         send(state, typed, respond)

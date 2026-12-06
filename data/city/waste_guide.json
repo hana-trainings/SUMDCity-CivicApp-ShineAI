@@ -1,0 +1,202 @@
+{
+  "last_updated": "2026-11-27",
+  "note": "RanchoGreen data (doc 04 5.1). Source: Atlas Disposal 2026 Residential Guide for the City of Rancho Cordova, plus Sacramento County household hazardous waste pages. Typed items are answered only from this file.",
+  "sources": {
+    "atlas_guide": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+    "city_rancho_recycles": "https://www.cityofranchocordova.org/departments/public-works/rancho-recycles",
+    "county_nars_hhw": "https://wmr.saccounty.gov/us/en/county-facilities/north-area-recovery-station/nars-hhw-drop-off.html"
+  },
+  "safety": {
+    "note": "RanchoGreen safety words (CITY-204). Checked on every typed message and photo item name, case-insensitive, whole words. A match only adds a safety note before the answer, so the lists lean towards matching. The note sentences themselves are in app/services/city/waste.py.",
+    "emergency_words": ["smoking", "smoky", "leaking", "leaky", "on fire", "burning", "flames", "sparking"],
+    "dont_touch_words": ["needle", "syringe", "sharps", "lancet", "broken glass", "shattered glass", "fireworks", "ammunition", "bullet", "explosive"]
+  },
+  "bins": {
+    "recycling": {
+      "label": "Recycling (blue cart)",
+      "cart_color": "blue",
+      "icon": "recycling",
+      "schedule": "Every other week (A or B week)",
+      "rules": "Empty, clean and dry. Keep items loose, never bagged. Crush and flatten cardboard; extra flattened cardboard can go next to the cart.",
+      "yes": ["Mixed paper (white and colored paper, newspaper, magazines, catalogs)", "Cardboard (boxes, cereal boxes, tissue boxes, egg cartons)", "Plastics labeled #1 to #7 (milk jugs, rigid plastics, shampoo bottles, trays, plastic flowerpots)", "Metal food cans, aluminum cans, aluminum foil, empty aerosol cans", "Glass beverage bottles and food jars", "Small scrap metal under 10 lb (all-metal tools)"],
+      "no": ["Plastic bags, film and wrappers", "Plastic utensils", "Food and liquids", "Napkins and paper towels", "Styrofoam and packing peanuts", "Ceramic dishes and mugs", "Hoses", "Clothing", "Wood and leaves", "Batteries, electronics, sharps and medical waste", "Hazardous waste"],
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    "organics": {
+      "label": "Organics (green cart)",
+      "cart_color": "green",
+      "icon": "compost",
+      "schedule": "Every week",
+      "rules": "Food scraps, food-soiled paper and yard waste. Compostable (BPI certified) or paper bags are OK; regular plastic bags are not. Up to 4 bags of leaves can go next to the cart.",
+      "yes": ["Food scraps (fruit, vegetables, meat, bones, cheese)", "Food-soiled paper (napkins, paper towels, coffee filters, tea bags)", "Grass clippings, leaves, weeds, shrubs, yard trimmings, dead plants", "Branches less than 4 inches across", "Cut flowers and house plants", "Wood chips"],
+      "no": ["Plastic bags and film plastic", "Polystyrene foam", "Palm fronds", "Rocks, dirt and sod", "Flowerpots (ceramic and plastic)", "Pet waste and kitty litter", "Household trash", "Wax-lined paper products"],
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    "garbage": {
+      "label": "Trash cart",
+      "cart_color": null,
+      "cart_color_note": "The 2026 guide does not name the trash cart color.",
+      "icon": "delete",
+      "schedule": "Every week",
+      "rules": "Only what can't be recycled or composted and isn't electronic or hazardous. Lids must close.",
+      "yes": ["Plastic bags, film and wrappers", "Plastic utensils", "Styrofoam and packing peanuts", "Broken ceramic dishes and mugs", "Pet waste and kitty litter", "Wax-lined paper"],
+      "no": ["Electronics (it is illegal to put e-waste in the trash)", "Batteries", "Paint, chemicals, oil and other hazardous waste", "Sharps and needles"],
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    "ewaste": {
+      "label": "Electronic waste",
+      "cart_color": null,
+      "icon": "devices",
+      "schedule": "Book a free bulky item pickup (up to 3 per year)",
+      "rules": "Never in any cart: it is illegal to throw electronic waste in the trash. Schedule a bulky item pickup with Atlas Disposal (app or 916-288-2800) before putting items out.",
+      "yes": ["TVs", "Computers and monitors", "Printers and fax machines", "Cell phones", "Microwave ovens"],
+      "no": [],
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    "hazardous": {
+      "label": "Household hazardous waste",
+      "cart_color": null,
+      "icon": "warning",
+      "schedule": "Free drop-off sites, or free curbside programs for batteries, motor oil and sharps",
+      "rules": "Never in any cart. Take it to a free household hazardous waste drop-off site, or use the curbside battery, oil or sharps programs.",
+      "yes": ["Batteries", "Fluorescent bulbs and tubes", "Used motor oil and filters", "Paint", "Pesticides", "Cleaning products", "Antifreeze"],
+      "no": [],
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    }
+  },
+  "curbside_programs": [
+    {
+      "id": "batteries",
+      "name": "Household battery collection",
+      "how": "Put household batteries in a sealed plastic bag (like a Ziploc) on top of your blue recycling cart on collection day. No appointment needed. Tape both ends of lithium batteries to prevent fires.",
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "motor_oil",
+      "name": "Used motor oil and filters",
+      "how": "Up to 3 gallons per pickup. Use free Atlas containers (call 916-288-2800) or a clear plastic jug with the lid taped shut; filters in a sealed plastic bag. Set them on the ground next to your blue or green cart, not on or in it. Never use milk cartons.",
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "sharps",
+      "name": "Home medical sharps",
+      "how": "By appointment only: call Atlas Disposal at 916-288-2800 for an approved sharps container and a pickup. Lid must be secured. Mail-back is available for a fee.",
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "bulky",
+      "name": "Bulky item pickup (includes electronic waste)",
+      "how": "Up to 3 free pickups per year. Schedule first in the Atlas Disposal app or at 916-288-2800 (Dial Before You Pile).",
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    }
+  ],
+  "dropoff_sites": [
+    {
+      "id": "nars",
+      "name": "North Area Recovery Station (NARS) household hazardous waste drop-off",
+      "address": "4450 Roseville Rd, North Highlands, CA",
+      "phone": "916-875-5555",
+      "hours": "Tuesday, Thursday, Friday and Saturday, 8:30 AM to 4 PM (closed Thanksgiving, Christmas and New Year's Day). Call to confirm.",
+      "accepts": ["batteries", "fluorescent bulbs", "motor oil", "oil filters", "paint", "pesticides", "cleaning products", "antifreeze", "propane", "sharps", "medicine", "cooking oil"],
+      "limits": "Up to 15 gallons or 125 lb per month. Up to 2 barbecue propane tanks. Sharps in a hard container. Non-controlled medicines only. Not accepted: ammunition, explosives, controlled substances, medical waste, treated wood.",
+      "free": true,
+      "source_url": "https://wmr.saccounty.gov/us/en/county-facilities/north-area-recovery-station/nars-hhw-drop-off.html",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "kiefer",
+      "name": "Kiefer Landfill",
+      "address": "12701 Kiefer Blvd., Sloughhouse, CA",
+      "phone": "916-875-5555",
+      "hours": "Call for hours of operation.",
+      "accepts": ["antifreeze", "batteries", "motor oil", "oil filters", "paint"],
+      "limits": "This location only accepts antifreeze, batteries, oil, oil filters and paint.",
+      "free": true,
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "srts",
+      "name": "Sacramento Recycling & Transfer Station",
+      "address": "8491 Fruitridge Road, Sacramento, CA",
+      "phone": "916-379-0500",
+      "hours": "Call for hours of operation.",
+      "accepts": ["batteries", "fluorescent bulbs", "motor oil", "oil filters", "paint", "pesticides", "cleaning products"],
+      "limits": "",
+      "free": true,
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "swcc",
+      "name": "Special Waste Collection Center (SWCC)",
+      "address": "9255 Disposal Lane, Elk Grove, CA",
+      "phone": "916-478-2228",
+      "hours": "Call for hours of operation.",
+      "accepts": ["batteries", "fluorescent bulbs", "motor oil", "oil filters", "paint", "pesticides", "cleaning products"],
+      "limits": "",
+      "free": true,
+      "source_url": "https://atlasdisposal.com/rancho-cordova-residential-service-guide-2026-ada/",
+      "verified_on": "2026-11-27"
+    }
+  ],
+  "items": [
+    {"name": "plastic bottle", "aliases": ["water bottle", "soda bottle"], "bin": "recycling", "tip": "Empty it first and keep it loose in the cart.", "safety": false},
+    {"name": "milk jug", "aliases": ["plastic jug"], "bin": "recycling", "tip": "Rinse it and keep it loose in the cart.", "safety": false},
+    {"name": "shampoo bottle", "aliases": ["soap bottle", "detergent bottle"], "bin": "recycling", "tip": "Empty and quick rinse.", "safety": false},
+    {"name": "aluminum can", "aliases": ["soda can", "can of soda"], "bin": "recycling", "tip": "Empty it and keep it loose in the cart.", "safety": false},
+    {"name": "food can", "aliases": ["soup can", "tin can", "metal can"], "bin": "recycling", "tip": "Rinse out food first.", "safety": false},
+    {"name": "aluminum foil", "aliases": ["tin foil", "foil"], "bin": "recycling", "tip": "Only clean foil. Food-covered foil goes in the trash.", "safety": false},
+    {"name": "empty aerosol can", "aliases": ["spray can", "hairspray can"], "bin": "recycling", "tip": "Only if completely empty. Cans with paint or chemicals left are hazardous waste.", "safety": false},
+    {"name": "glass bottle", "aliases": ["glass jar", "jar", "bottle"], "bin": "recycling", "tip": "Empty and rinse. Broken glass: wrap it and ask an adult to help.", "safety": false},
+    {"name": "cardboard box", "aliases": ["cardboard", "shipping box", "moving box"], "bin": "recycling", "tip": "Flatten it. Extra flattened cardboard can go next to the blue cart.", "safety": false},
+    {"name": "cereal box", "aliases": ["tissue box", "cracker box"], "bin": "recycling", "tip": "Remove the plastic bag inside; that goes in the trash.", "safety": false},
+    {"name": "egg carton", "aliases": ["egg box"], "bin": "recycling", "tip": "Cardboard egg cartons go in recycling.", "safety": false},
+    {"name": "newspaper", "aliases": ["magazine", "catalog", "junk mail", "paper", "printer paper"], "bin": "recycling", "tip": "Keep it dry and loose.", "safety": false},
+    {"name": "plastic flowerpot", "aliases": ["plant pot"], "bin": "recycling", "tip": "Knock out the dirt first. Ceramic pots go in the trash.", "safety": false},
+    {"name": "small metal tool", "aliases": ["wrench", "pliers", "scrap metal"], "bin": "recycling", "tip": "All-metal items under 10 lb only.", "safety": false},
+    {"name": "pizza box", "aliases": ["greasy pizza box"], "bin": "organics", "tip": "Greasy or cheesy parts are food-soiled paper, so they go in the green cart. Clean, dry cardboard parts can go in recycling.", "inferred": "The guide lists food-soiled paper for organics and cardboard for recycling; it does not name pizza boxes.", "safety": false},
+    {"name": "banana peel", "aliases": ["fruit peel", "apple core", "vegetable scraps", "food scraps", "leftovers"], "bin": "organics", "tip": "All food scraps go in the green cart.", "safety": false},
+    {"name": "meat scraps", "aliases": ["bones", "chicken bones", "fish"], "bin": "organics", "tip": "Wrap in a paper or compostable bag, or freeze until collection day, to keep smells down.", "safety": false},
+    {"name": "cheese", "aliases": ["dairy"], "bin": "organics", "tip": "Food scraps, including dairy, go in the green cart.", "safety": false},
+    {"name": "coffee grounds", "aliases": ["coffee filter", "tea bag"], "bin": "organics", "tip": "Filters and tea bags can go in too.", "safety": false},
+    {"name": "used paper towel", "aliases": ["paper towel", "napkin", "tissue"], "bin": "organics", "tip": "Food-soiled paper goes in the green cart, not recycling.", "safety": false},
+    {"name": "grass clippings", "aliases": ["grass", "lawn clippings"], "bin": "organics", "tip": "Put them loose in the green cart.", "safety": false},
+    {"name": "leaves", "aliases": ["fallen leaves"], "bin": "organics", "tip": "Up to 4 extra bags of leaves can go next to the green cart.", "safety": false},
+    {"name": "branches", "aliases": ["sticks", "tree trimmings"], "bin": "organics", "tip": "Less than 4 inches across. Bigger branches: book a bulky item pickup.", "safety": false},
+    {"name": "weeds", "aliases": ["dead plants", "yard waste"], "bin": "organics", "tip": "No dirt, rocks or sod.", "safety": false},
+    {"name": "cut flowers", "aliases": ["flowers", "house plant"], "bin": "organics", "tip": "Remove plastic wrap and pots first.", "safety": false},
+    {"name": "real holiday tree", "aliases": ["christmas tree"], "bin": "organics", "tip": "Put fresh-cut trees at the curb Dec 26 to Jan 16 on your collection day, or cut it up into the green cart. Flocked and artificial trees are not accepted.", "safety": false},
+    {"name": "plastic bag", "aliases": ["grocery bag", "shopping bag", "plastic wrap", "cling wrap"], "bin": "garbage", "tip": "Plastic bags and film jam recycling machines.", "safety": false},
+    {"name": "chip bag", "aliases": ["candy wrapper", "snack wrapper"], "bin": "garbage", "tip": "Plastic wrappers go in the trash.", "safety": false},
+    {"name": "plastic utensils", "aliases": ["plastic fork", "plastic spoon"], "bin": "garbage", "tip": "Too small to recycle.", "safety": false},
+    {"name": "styrofoam", "aliases": ["foam cup", "foam container", "packing peanuts"], "bin": "garbage", "tip": "Foam is not accepted in recycling or organics.", "safety": false},
+    {"name": "ceramic mug", "aliases": ["broken plate", "dishes"], "bin": "garbage", "tip": "Wrap broken pieces in paper and ask an adult to help.", "safety": false},
+    {"name": "garden hose", "aliases": ["hose"], "bin": "garbage", "tip": "Hoses tangle recycling machines.", "safety": false},
+    {"name": "pet waste", "aliases": ["dog poop", "kitty litter", "cat litter"], "bin": "garbage", "tip": "Bag it and put it in the trash, never the green cart.", "safety": false},
+    {"name": "old clothes", "aliases": ["clothing", "shoes"], "bin": "garbage", "tip": "Not accepted in recycling. If they're still wearable, consider donating them.", "safety": false},
+    {"name": "cell phone", "aliases": ["phone", "smartphone"], "bin": "ewaste", "tip": "Phones have batteries inside. Book a bulky item pickup; never put them in a cart.", "safety": true},
+    {"name": "tv", "aliases": ["television"], "bin": "ewaste", "tip": "Book a free bulky item pickup.", "safety": false},
+    {"name": "computer", "aliases": ["laptop", "monitor", "printer", "keyboard"], "bin": "ewaste", "tip": "Book a free bulky item pickup.", "safety": false},
+    {"name": "microwave", "aliases": ["microwave oven"], "bin": "ewaste", "tip": "Book a free bulky item pickup.", "safety": false},
+    {"name": "battery", "aliases": ["batteries", "aa battery", "lithium battery", "rechargeable battery"], "bin": "hazardous", "tip": "Sealed plastic bag on top of the blue cart on collection day. Tape both ends of lithium batteries.", "safety": true, "program": "batteries"},
+    {"name": "motor oil", "aliases": ["used oil", "oil filter"], "bin": "hazardous", "tip": "Up to 3 gallons next to your cart in a clear jug with the lid taped, or take it to a drop-off site.", "safety": true, "program": "motor_oil"},
+    {"name": "paint", "aliases": ["paint can", "spray paint"], "bin": "hazardous", "tip": "Take it to a free drop-off site.", "safety": true},
+    {"name": "cleaning products", "aliases": ["bleach", "cleaner", "pesticide", "bug spray", "weed killer"], "bin": "hazardous", "tip": "Keep them in the original container and take them to a drop-off site.", "safety": true},
+    {"name": "fluorescent bulb", "aliases": ["light bulb", "cfl", "fluorescent tube"], "bin": "hazardous", "tip": "These contain mercury. Take them to a drop-off site; don't break them.", "safety": true},
+    {"name": "antifreeze", "aliases": ["coolant"], "bin": "hazardous", "tip": "Take it to a drop-off site. Keep away from pets; it is poisonous.", "safety": true},
+    {"name": "propane tank", "aliases": ["propane", "bbq tank", "camping gas"], "bin": "hazardous", "tip": "Never in a cart or bulky pickup. NARS takes up to 2 barbecue tanks.", "safety": true},
+    {"name": "needle", "aliases": ["needles", "syringe", "sharps", "lancet"], "bin": "hazardous", "tip": "Don't touch loose needles; ask an adult to help. Sharps go in an approved container: book an Atlas pickup or take it to NARS.", "safety": true, "program": "sharps"},
+    {"name": "old medicine", "aliases": ["medicine", "pills"], "bin": "hazardous", "tip": "Ask an adult to take non-controlled medicines to the NARS drop-off.", "safety": true},
+    {"name": "fireworks", "aliases": ["ammunition", "bullets", "explosives"], "bin": "hazardous", "tip": "Don't touch it. Ask an adult to help. Not accepted in carts, bulky pickup or NARS. If it looks dangerous, call 911.", "safety": true, "no_dropoff": true}
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "last_updated": "2026-11-27",
+  "note": "RanchoGrant data (doc 04 7.2), hand-maintained from the City pages saved on 2026-11-27. Cycle dates are last known values; the app must show past cycles as closed and always show when this data was last refreshed.",
+  "programs": [
+    {
+      "id": "ceif",
+      "name": "Community Enhancement & Investment Fund (CEIF) grants",
+      "summary": "Annual City grants for projects that enhance Rancho Cordova through arts, culture, history, entertainment, youth services and other community programs. Funded by local sales tax Measures H and R.",
+      "who_can_apply": ["individual", "nonprofit", "community_group", "service_organization", "business", "school_group"],
+      "who_can_apply_text": "Individuals, organizations, businesses and community partners who want to enhance the Rancho Cordova community. Nonprofits should be in good standing with the Secretary of State.",
+      "must_benefit_rancho_cordova": true,
+      "grant_types": ["Arts, Culture, History, and Entertainment", "Youth Programs & Services", "Community Assistance Programs (Other)"],
+      "criteria": ["Arts, Culture, History, and Entertainment", "Children and Youth", "Civic Engagement", "Community Pride", "Education", "Public Safety", "Quality of Life", "Sports"],
+      "prioritized_by": ["Leverage (other funding, in-kind help, partners)", "Return on investment for the community", "Capacity of the project team", "A realistic timeline within the fiscal year", "Clear goals and ways to measure progress"],
+      "exclusions": [
+        "Applicants who discriminate on the basis of race, religion, sex, national origin, sexual orientation, age or disability",
+        "Requests for excessive honoraria or salaries for the project team",
+        "Activities that do not serve a public purpose",
+        "Activities that aid or promote political candidates, parties, ideologies or campaigns",
+        "Activities that raise funds for a cause or organization other than the grant recipient",
+        "Activities that are illegal",
+        "Applicants who can't get the required insurance"
+      ],
+      "funds_not_for": "Generally not for deferred maintenance or ongoing operating costs.",
+      "amount_max": null,
+      "amount_note": "The FY 2026/27 document gives no maximum per grant. About 25% of the projected $11.8 million yearly Measure H revenue was expected to go to community grants.",
+      "cycle": {
+        "label": "FY 2026/27",
+        "opens": "2026-02-09",
+        "closes": "2026-03-13",
+        "early_deadline": "2026-03-06",
+        "early_deadline_note": "Projects at a public K-12 school or a park or community center site, or involving district students, were due March 6 at noon (they need a school or park district endorsement).",
+        "pattern": "Opens each year in the first week of February and closes in mid-March.",
+        "decision_note": "City Council reviews applications in April and adopts funding in June; projects run July 1 to June 30."
+      },
+      "apply_how": "Apply online through the City's grant portal (Submittable). Applications are not accepted by email.",
+      "portal_url": "https://cityofranchocordova.submittable.com/submit",
+      "documents": [
+        "Answers to every application question (project name, 50-word synopsis, description and community benefit, team, goals and metrics)",
+        "Project budget as a PDF showing how CEIF funds will be used and any matching, in-kind or other funding",
+        "Total project cost and amount requested, with a breakdown (construction, personnel, supplies, transportation, equipment, miscellaneous)",
+        "Project schedule (start and end dates)",
+        "Primary and any secondary project locations",
+        "Letters of support from property owners if the site is not yours",
+        "Contractor estimates that include prevailing wages, for construction-related projects",
+        "Applicant contact information and an authorized signer"
+      ],
+      "steps": [
+        "Read the Grant Process, Criteria and Best Practices document, the Standard Reporting Requirements, the Standard Insurance Requirements and, for construction work, the prevailing wage information",
+        "First-time applicants can request office hours by emailing CEIFGrants@cityofranchocordova.org",
+        "Contact school or park district staff early if your project uses their sites",
+        "Submit online before the deadline; the City confirms receipt"
+      ],
+      "reporting": [
+        "Narrative Outcomes Reports and financial Use of Funds Reports, at least two times during the grant period",
+        "Details are in the Standard Reporting Requirements document"
+      ],
+      "links": [
+        {"name": "Grant Process, Criteria and Best Practices (FY 2026/27)", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19239/639059889674100000"},
+        {"name": "Grant Overview", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19257/639058114073370000"},
+        {"name": "Standard Reporting Requirements", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19237/638747866483230000"},
+        {"name": "Standard Insurance Requirements", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19255/639059890187200000"},
+        {"name": "Grants Interest List sign-up", "url": "https://www.cityofranchocordova.org/residents/community-enhancement-investment-fund/grants-interest-sign-up"}
+      ],
+      "contact_key": "ceif_grants",
+      "source_url": "https://www.cityofranchocordova.org/residents/community-enhancement-investment-fund/grant-applications",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "micro_grant",
+      "name": "Community Micro Grant Program",
+      "summary": "Funding for one-time community projects or events that are free and open to the public and improve quality of life in Rancho Cordova.",
+      "who_can_apply": ["nonprofit", "community_group", "service_organization"],
+      "who_can_apply_text": "501(c)(3) nonprofit organizations, Rancho Cordova-based community groups, and service organizations (such as Kiwanis or Soroptimist), in good standing.",
+      "must_benefit_rancho_cordova": true,
+      "must_be_in_city_limits": true,
+      "must_be_free_and_open": true,
+      "grant_types": ["Community events open to the public", "One-time neighborhood or beautification projects"],
+      "criteria": ["Clear public benefit to Rancho Cordova residents", "Serves a public purpose", "Can be completed in the calendar year", "Takes place within Rancho Cordova city limits", "Free and open to the public"],
+      "exclusions": [
+        "Retroactive funding for completed projects",
+        "Salaries for permanent employees",
+        "Ongoing operational costs",
+        "Start-up programs requiring ongoing funding",
+        "Projects that benefit only one individual",
+        "Political activities or projects affiliated with political parties",
+        "Organizations that practice discrimination",
+        "Contributions to large capital campaigns",
+        "Fundraising for personal gain",
+        "Religious organizations for religious purposes",
+        "Private school groups or activities"
+      ],
+      "funds_not_for": "General nonprofit fundraising events (a limited exception exists for Rancho Cordova-based service organizations).",
+      "amount_max": 10000,
+      "amount_note": "Up to two $5,000 grants or one $10,000 grant per fiscal year (July 1 to June 30). Funds are reimbursable: pay first, then submit documentation.",
+      "cycle": {
+        "label": "Rolling",
+        "opens": null,
+        "closes": null,
+        "pattern": "Applications are reviewed by the City within 30 days, if funds are available."
+      },
+      "apply_how": "Email the completed Micro Grant Application and three letters of support to the program contact.",
+      "portal_url": null,
+      "application_email": "rfontenot@cityofranchocordova.gov",
+      "documents": [
+        "Completed Micro Grant Application",
+        "Three letters of support from community members who live in the project neighborhood and will be part of the project or event",
+        "Required permits and insurance for the location"
+      ],
+      "steps": [
+        "Read the Small Community Grant Guidelines for Nonprofits and the Standard Insurance Requirements",
+        "Complete the Micro Grant Application",
+        "Collect three letters of support",
+        "Email the application and letters"
+      ],
+      "reporting": ["Submit receipts and documentation to be reimbursed"],
+      "links": [
+        {"name": "Small Community Grant Guidelines for Nonprofits", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19926/638717656446970000"},
+        {"name": "Micro Grant Application", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19928/638717657131970000"},
+        {"name": "Standard Insurance Requirements", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/19930/638616480913530000"}
+      ],
+      "contact_key": "city_hall",
+      "source_url": "https://www.cityofranchocordova.org/departments/communications-and-public-affairs/community-engagement/community-micro-grant-program",
+      "verified_on": "2026-11-27"
+    },
+    {
+      "id": "cdbg",
+      "name": "Community Development Block Grant (CDBG)",
+      "summary": "Federal HUD funding the City uses for needed community services, including programs for seniors and disadvantaged youth, and capital projects.",
+      "who_can_apply": ["nonprofit"],
+      "who_can_apply_text": "Organizations proposing programs or projects that meet federal CDBG rules. Ask the Housing Division whether your project qualifies.",
+      "must_benefit_rancho_cordova": true,
+      "grant_types": ["Public service programs (for example seniors, disadvantaged youth)", "Capital improvement projects"],
+      "criteria": [],
+      "exclusions": [],
+      "amount_max": null,
+      "amount_note": "In 2026 the City received $675,050 in CDBG funds and approved 4 programs and 2 capital projects.",
+      "cycle": {
+        "label": "2027 program year",
+        "opens": null,
+        "closes": null,
+        "pattern": "Yearly. The 2027 application was announced as open after a July 10, 2026 workshop; check the page for the deadline."
+      },
+      "apply_how": "Download the CDBG application and instructions from the City page and follow the instructions.",
+      "portal_url": null,
+      "documents": ["CDBG application (see the instructions)"],
+      "steps": ["Read the CDBG Application Instructions", "Ask the Housing Division if you're unsure whether your project qualifies", "Submit the application as the instructions say"],
+      "reporting": [],
+      "links": [
+        {"name": "CDBG Application", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20943/639201406104130000"},
+        {"name": "CDBG Application Instructions", "url": "https://www.cityofranchocordova.org/home/showpublisheddocument/20941/639201406098970000"}
+      ],
+      "contact_key": "housing_cdbg",
+      "source_url": "https://www.cityofranchocordova.org/departments/housing/community-development-block-grant",
+      "verified_on": "2026-11-27"
+    }
+  ]
+}

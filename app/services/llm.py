@@ -5,7 +5,8 @@ Rules every caller must follow (source spec section 7.3, NFR-LLM-02/03):
 - Validate everything in `extracted_fields` in Python (enums, ZIP, territory) before using it.
 - Never let the model submit a case or invent numbers that are not in the data you gave it.
 
-Tests never reach the network: they monkeypatch `_create_completion`.
+Tests never reach the network: they monkeypatch `_create_completion` (chat and vision)
+and `_create_moderation` (content check).
 """
 
 import json
@@ -21,6 +22,8 @@ from app.utils.log import get_logger
 logger = get_logger(__name__)
 
 TIMEOUT_SECONDS = 30
+# Free moderation model that checks text AND images (doc 04 section 3.2).
+MODERATION_MODEL = "omni-moderation-latest"
 FALLBACK_REPLY = "Sorry, I had trouble answering just now. Could you say that again?"
 
 
@@ -42,9 +45,12 @@ def is_configured() -> bool:
 
 
 def _create_completion(
-    messages: list[dict[str, str]], *, json_mode: bool, temperature: float
+    messages: list[dict[str, Any]], *, json_mode: bool, temperature: float
 ) -> str:
-    """Make the API call and return the text. Separate so tests can replace it."""
+    """Make the API call and return the text. Separate so tests can replace it.
+
+    A message's content is usually a string; vision.py sends a list of text and image parts.
+    """
     settings = get_settings()
     if not settings.llm_configured:
         raise LLMError("OpenAI is not configured")
@@ -56,6 +62,32 @@ def _create_completion(
         model=settings.openai_model, messages=messages, temperature=temperature, **kwargs
     )
     return response.choices[0].message.content or ""
+
+
+def _create_moderation(inputs: list[dict[str, Any]]) -> bool:
+    """Call the moderation endpoint; True if any input was flagged. Separate so tests can
+    replace it.
+
+    inputs: parts like {"type": "text", "text": "..."} and
+    {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,..."}}.
+    """
+    settings = get_settings()
+    if not settings.llm_configured:
+        raise LLMError("OpenAI is not configured")
+    client = OpenAI(api_key=settings.openai_api_key, timeout=TIMEOUT_SECONDS)
+    response = client.moderations.create(model=MODERATION_MODEL, input=inputs)
+    return any(result.flagged for result in response.results)
+
+
+def is_flagged(inputs: list[dict[str, Any]]) -> bool:
+    """True if OpenAI's moderation flags the content. Raises LLMError if the check fails."""
+    try:
+        return _create_moderation(inputs)
+    except LLMError:
+        raise
+    except Exception as error:  # network, auth, rate limit...
+        logger.warning("OpenAI moderation failed: %s", type(error).__name__)
+        raise LLMError("OpenAI moderation failed") from error
 
 
 def _parse_json(text: str) -> dict[str, Any]:
@@ -76,7 +108,7 @@ def _parse_json(text: str) -> dict[str, Any]:
 
 
 def chat_json(
-    system_prompt: str, messages: list[dict[str, str]], *, temperature: float = 0.2
+    system_prompt: str, messages: list[dict[str, Any]], *, temperature: float = 0.2
 ) -> dict[str, Any]:
     """Ask for a JSON object. Raises LLMError on any failure (caller falls back to rules)."""
     api_messages = [{"role": "system", "content": system_prompt}, *messages]

@@ -143,9 +143,9 @@ Copy into GitHub Projects or a spreadsheet. Status: To do · In progress · In r
 | CITY-703 | Refresh: compare, validate, write, report | Trainer | 5 | 2 | Done |
 | CITY-704 | Refresh: contacts and link check | Trainer | 3 | 2 | Done |
 | CITY-705 | Refresh: waste guide (optional) | Trainer | 5 | 2 | To do |
-| CITY-301 – 310 | RanchoPermit (10 stories) | Team A | 34 | 3 | To do |
+| CITY-301 – 310 | RanchoPermit (10 stories) | Team A | 34 | 3 | In review |
 | CITY-321 – 324 | More permit projects (4 stories) | Team B | 12 | 3 | To do |
-| CITY-401 – 410 | RanchoGrant (10 stories) | Team C | 36 | 3 | To do |
+| CITY-401 – 410 | RanchoGrant (10 stories) | Team C | 36 | 3 | In review |
 | CITY-221 – 225 | Waste extensions (5 stories) | Team D | 17 | 3 | To do |
 | CITY-121 – 125 | Fix categories (5 stories) | Team D | 17 | 3 | To do |
 

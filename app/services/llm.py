@@ -161,6 +161,71 @@ def makes_approval_claim(text: str) -> bool:
     return bool(APPROVAL_CLAIMS.search(text or ""))
 
 
+# City permit answers (CITY-308, NFR-CITY-03): only the City decides if a permit is needed.
+# Never "you don't need a permit" as a fact, never approval, never a fee amount.
+PERMIT_CLAIMS = re.compile(
+    r"\b(?:you (?:do not|don't|dont) need (?:a |any )?permits?"
+    r"|no permits? (?:is |are )?(?:needed|required)"
+    r"|permits? (?:is |are )?not (?:needed|required)"
+    r"|(?:does not|doesn't|won't|will not) (?:need|require) (?:a |any )?permits?"
+    r"|approved|guarantee[ds]?|you can skip)\b",
+    re.IGNORECASE,
+)
+# Any dollar amount. Permit text must never quote a fee (doc 04 section 6.1).
+DOLLAR_AMOUNT = re.compile(r"\$\s*\d[\d,]*(?:\.\d+)?")
+
+
+def makes_permit_claim(text: str) -> bool:
+    """True if permit text promises an outcome, approval or a fee (CITY-308).
+
+    Also catches the SMUD approval phrases, so one check covers both.
+    """
+    text = text or ""
+    return bool(
+        PERMIT_CLAIMS.search(text) or DOLLAR_AMOUNT.search(text) or makes_approval_claim(text)
+    )
+
+
+# City grant answers (CITY-410, NFR-CITY-03): the City Council decides awards, never the app.
+GRANT_CLAIMS = re.compile(
+    r"\b(?:you (?:will|'ll) (?:receive|get|be awarded|be funded)"
+    r"|you(?:'re| are| have been)? (?:awarded|funded|approved)"
+    r"|you qualify|will be (?:funded|approved|awarded)|approved|guarantee[ds]?)\b",
+    re.IGNORECASE,
+)
+# Dates written like "March 13, 2026", "Mar 13", "2026-03-13" or "3/13/2026".
+_MONTHS = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+DATE_TEXT = re.compile(
+    rf"\b{_MONTHS}\s+\d{{1,2}}(?:,?\s*\d{{4}})?\b|\b\d{{4}}-\d{{2}}-\d{{2}}\b|\b\d{{1,2}}/\d{{1,2}}/\d{{2,4}}\b",
+    re.IGNORECASE,
+)
+
+
+def makes_grant_claim(text: str) -> bool:
+    """True if grant text promises funding, an award or approval (CITY-410)."""
+    text = text or ""
+    return bool(GRANT_CLAIMS.search(text) or makes_approval_claim(text))
+
+
+def _money_value(raw: str) -> str:
+    """ "$5,000.00" -> "5000" so the same amount written two ways still matches."""
+    digits = raw.replace("$", "").replace(",", "").strip()
+    return digits[:-3] if digits.endswith(".00") else digits
+
+
+def unsupported_facts(text: str, facts: str) -> list[str]:
+    """Dollar amounts and dates in AI text that do NOT appear in the facts we gave it.
+
+    facts: all the text the model was allowed to use (data plus the user's own answers).
+    An empty list means every amount and date is backed by the facts (CITY-410 AC2).
+    """
+    known_money = {_money_value(m) for m in re.findall(r"\$?\s*\d[\d,]*(?:\.\d+)?", facts)}
+    missing = [m for m in DOLLAR_AMOUNT.findall(text or "") if _money_value(m) not in known_money]
+    facts_lower = (facts or "").lower()
+    missing += [d for d in DATE_TEXT.findall(text or "") if d.lower() not in facts_lower]
+    return missing
+
+
 def complete_text(
     system_prompt: str,
     user_prompt: str,
